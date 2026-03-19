@@ -1,5 +1,21 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth import get_user_model
+
+from .models import Conversation, Message
+from .forms import MessageForm, StartConversationForm
+
+User = get_user_model()
+
+
+def get_or_create_conversation(user1, user2):
+    """Find or create a conversation between 2 users."""
+    conv = Conversation.objects.filter(participants=user1).filter(participants=user2).first()
+    if conv is None:
+        conv = Conversation.objects.create()
+        conv.participants.add(user1, user2)
+    return conv
+
 
 def home(request):
     return render(request, 'home.html')
@@ -18,3 +34,63 @@ def apply_page(request):
 @login_required
 def profile(request):
     return render(request, "profile.html", {"user": request.user})
+
+
+@login_required
+def conversation_list(request):
+    """Inbox: list all conversations for the current user."""
+    conversations = Conversation.objects.filter(participants=request.user)
+    conv_data = []
+    for conv in conversations:
+        other = conv.get_other_participant(request.user)
+        conv_data.append({'conversation': conv, 'other_user': other})
+    context = {'conv_data': conv_data}
+    return render(request, 'conversation_list.html', context)
+
+
+@login_required
+def conversation_detail(request, pk):
+    """View a conversation and send replies."""
+    conversation = get_object_or_404(Conversation, pk=pk)
+    if request.user not in conversation.participants.all():
+        return redirect('home')
+    messages = conversation.messages.all()
+    if request.method == 'POST':
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            msg = form.save(commit=False)
+            msg.conversation = conversation
+            msg.sender = request.user
+            msg.save()
+            conversation.save()  # updates updated_at
+            return redirect('conversation_detail', pk=pk)
+    else:
+        form = MessageForm()
+    other = conversation.get_other_participant(request.user)
+    context = {
+        'conversation': conversation,
+        'messages': messages,
+        'form': form,
+        'other_user': other,
+    }
+    return render(request, 'conversation_detail.html', context)
+
+
+@login_required
+def conversation_create(request):
+    """Start a new DM."""
+    if request.method == 'POST':
+        form = StartConversationForm(request.POST)
+        if form.is_valid():
+            recipient = form.cleaned_data['recipient']
+            if recipient.id == request.user.id:
+                form.add_error('recipient', "You can't message yourself.")
+            else:
+                conv = get_or_create_conversation(request.user, recipient)
+                body = form.cleaned_data['body']
+                Message.objects.create(conversation=conv, sender=request.user, body=body)
+                return redirect('conversation_detail', pk=conv.pk)
+    else:
+        form = StartConversationForm()
+    context = {'form': form}
+    return render(request, 'conversation_create.html', context)

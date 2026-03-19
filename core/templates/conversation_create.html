@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Message - CIO Manager</title>
+</head>
+<body>
+    <h1>New Message</h1>
+
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile/">Profile</a></li>
+            <li><a href="/messages/">Messages</a></li>
+            <li><a href="/accounts/login/">Login</a></li>
+            <li><a href="/accounts/logout/">Logout</a></li>
+        </ul>
+    </nav>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Send</button>
+    </form>
+</body>
+</html>

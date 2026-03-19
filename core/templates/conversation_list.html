@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Messages - CIO Manager</title>
+</head>
+<body>
+    <h1>Messages</h1>
+
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/profile/">Profile</a></li>
+            <li><a href="/apply/">Apply Page</a></li>
+            <li><a href="/dashboard/">President Dashboard</a></li>
+            <li><a href="/messages/new/">New Message</a></li>
+            <li><a href="/accounts/login/">Login</a></li>
+            <li><a href="/accounts/logout/">Logout</a></li>
+        </ul>
+    </nav>
+
+    <p><a href="/messages/new/">Start a new conversation</a></p>
+
+    {% if conv_data %}
+    <ul>
+        {% for item in conv_data %}
+        <li>
+            <a href="{% url 'conversation_detail' pk=item.conversation.pk %}">
+                {{ item.other_user.username }} — {{ item.conversation.updated_at|timesince }} ago
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No conversations yet.</p>
+    {% endif %}
+</body>
+</html>
