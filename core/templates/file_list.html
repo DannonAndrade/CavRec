@@ -14,5 +14,7 @@
                 <img src="{{ f.file.url }}" width="200">
             {% endif %}
         </li>
+    {% empty %}
+        <li>No files uploaded yet.</li>
     {% endfor %}
 </ul>
