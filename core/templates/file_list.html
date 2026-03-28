@@ -1,0 +1,18 @@
+<h2>Uploaded Files</h2>
+
+<ul>
+    {% for f in files %}
+        <li>
+            <a href="{{ f.file.url }}" target="_blank">
+                {{ f.file.name }}
+            </a>
+
+            {% if f.file.url|lower|endswith:".jpg" or
+                  f.file.url|lower|endswith:".png" or
+                  f.file.url|lower|endswith:".jpeg" %}
+                <br>
+                <img src="{{ f.file.url }}" width="200">
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

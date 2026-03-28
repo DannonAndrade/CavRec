@@ -2,11 +2,27 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import get_user_model
 
+from .forms import UploadForm
+from .models import UploadedFile
+
 from .models import Conversation, Message
 from .forms import MessageForm, StartConversationForm
 
 User = get_user_model()
 
+def upload_file(request):
+    if request.method == "POST":
+        form = UploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect("file_list")
+    else:
+        form = UploadForm()
+    return render(request, "upload.html", {"form": form})
+
+def file_list(request):
+    files = UploadedFile.objects.all().order_by("-uploaded_at")
+    return render(request, "file_list.html", {"files": files})
 
 def get_or_create_conversation(user1, user2):
     """Find or create a conversation between 2 users."""

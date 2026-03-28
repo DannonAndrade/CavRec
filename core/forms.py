@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from .models import UploadedFile
 
 from .models import Message
 
@@ -24,3 +25,8 @@ class StartConversationForm(forms.Form):
         widget=forms.Textarea(attrs={'rows': 3, 'placeholder': 'Your message...'}),
         label="Message"
     )
+
+class UploadForm(forms.ModelForm):
+    class Meta:
+        model = UploadedFile
+        fields = ['file']
