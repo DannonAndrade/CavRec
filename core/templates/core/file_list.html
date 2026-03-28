@@ -7,10 +7,12 @@
                 {{ f.file.name }}
             </a>
 
-            {% if f.file.url|lower|endswith:".jpg" or f.file.url|lower|endswith:".png" or f.file.url|lower|endswith:".jpeg" %}
-                <br>
-                <img src="{{ f.file.url }}" width="200">
-            {% endif %}
+            {% with ext=f.file.url|lower %}
+                {% if ".jpg" in ext or ".jpeg" in ext or ".png" in ext %}
+                    <br>
+                    <img src="{{ f.file.url }}" width="200">
+                {% endif %}
+            {% endwith %}
         </li>
     {% empty %}
         <li>No files uploaded yet.</li>
