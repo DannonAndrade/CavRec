@@ -25,7 +25,8 @@ def upload_file(request):
 @login_required
 def file_list(request):
     files = UploadedFile.objects.all()
-    return render(request, 'file_list.html', {'files': files})
+    return render(request, 'core/file_list.html', {'files': files})
+
 
 def get_or_create_conversation(user1, user2):
     """Find or create a conversation between 2 users."""
