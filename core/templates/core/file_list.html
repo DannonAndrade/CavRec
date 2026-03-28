@@ -13,6 +13,14 @@
                     <img src="{{ f.file.url }}" width="200">
                 {% endif %}
             {% endwith %}
+
+            <!-- Delete button -->
+            <form action="{% url 'delete_file' f.pk %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="color:red; background:none; border:none; cursor:pointer;">
+                    Delete
+                </button>
+            </form>
         </li>
     {% empty %}
         <li>No files uploaded yet.</li>

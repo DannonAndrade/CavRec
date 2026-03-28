@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import upload_file, file_list
+from .views import upload_file, file_list, delete_file
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -12,4 +12,6 @@ urlpatterns = [
     path("messages/<int:pk>/", views.conversation_detail, name="conversation_detail"),
     path("upload/", upload_file, name="upload"),
     path("files/", file_list, name="file_list"),
+    path("files/delete/<int:pk>/", delete_file, name="delete_file"),
+
 ]

@@ -114,3 +114,14 @@ def conversation_create(request):
         form = StartConversationForm()
     context = {'form': form}
     return render(request, 'conversation_create.html', context)
+
+def delete_file(request, pk):
+    file_obj = get_object_or_404(UploadedFile, pk=pk)
+
+    # Delete file from S3
+    file_obj.file.delete(save=False)
+
+    # Delete DB record
+    file_obj.delete()
+
+    return redirect('file_list')
