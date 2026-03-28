@@ -10,19 +10,22 @@ from .forms import MessageForm, StartConversationForm
 
 User = get_user_model()
 
+@login_required
 def upload_file(request):
-    if request.method == "POST":
+    if request.method == 'POST':
         form = UploadForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
-            return redirect("file_list")
+            return redirect('file_list')
     else:
         form = UploadForm()
-    return render(request, "upload.html", {"form": form})
+    return render(request, 'upload.html', {'form': form})
 
+
+@login_required
 def file_list(request):
-    files = UploadedFile.objects.all().order_by("-uploaded_at")
-    return render(request, "file_list.html", {"files": files})
+    files = UploadedFile.objects.all()
+    return render(request, 'file_list.html', {'files': files})
 
 def get_or_create_conversation(user1, user2):
     """Find or create a conversation between 2 users."""
