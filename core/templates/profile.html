@@ -2,13 +2,26 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Profile</title>
 </head>
 <body>
     <h1>User Profile</h1>
 
+    {% if profile.avatar %}
+        <img src="{{ profile.avatar.url }}" alt="Profile picture" width="150" height="150" style="object-fit: cover; border-radius: 50%;">
+    {% else %}
+        <p>No profile picture set.</p>
+    {% endif %}
+
     <p><strong>Username:</strong> {{ user.username }}</p>
     <p><strong>Email:</strong> {{ user.email }}</p>
     <p><strong>Role:</strong> {{ user.groups.first.name }}</p>
+
+    <h2>Update Profile Picture</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Upload</button>
+    </form>
 </body>
 </html>

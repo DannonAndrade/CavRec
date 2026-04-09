@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import UploadedFile
+from .models import UploadedFile, UserProfile
 
 from .models import Message
 
@@ -30,3 +30,9 @@ class UploadForm(forms.ModelForm):
     class Meta:
         model = UploadedFile
         fields = ['file']
+
+
+class AvatarForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ['avatar']

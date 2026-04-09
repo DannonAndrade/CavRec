@@ -2,8 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import get_user_model
 
-from .forms import UploadForm
-from .models import UploadedFile
+from .forms import UploadForm, AvatarForm
+from .models import UploadedFile, UserProfile
 
 from .models import Conversation, Message
 from .forms import MessageForm, StartConversationForm
@@ -53,7 +53,15 @@ def apply_page(request):
 
 @login_required
 def profile(request):
-    return render(request, "profile.html", {"user": request.user})
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if request.method == 'POST':
+        form = AvatarForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            form.save()
+            return redirect('profile')
+    else:
+        form = AvatarForm(instance=profile)
+    return render(request, "profile.html", {"user": request.user, "profile": profile, "form": form})
 
 
 @login_required
