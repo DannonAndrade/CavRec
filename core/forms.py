@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from .models import UploadedFile, UserProfile
 
 from .models import Message
@@ -36,3 +37,14 @@ class AvatarForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ['avatar']
+
+
+class ChangeUserRoleForm(forms.Form):
+    """Lets a User Administrator reassign a user's group, excluding UserAdministrator."""
+
+    group = forms.ModelChoiceField(
+        queryset=Group.objects.exclude(name='UserAdministrator').order_by('name'),
+        required=False,
+        empty_label='(No role)',
+        label='Role',
+    )

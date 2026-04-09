@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Change Role – {{ target.username }}</title>
+</head>
+<body>
+    <h1>Change Role for {{ target.username }}</h1>
+    <p>Current role: <strong>{{ current_group.name|default:"(No role)" }}</strong></p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save</button>
+        <a href="{% url 'user_admin_dashboard' %}">Cancel</a>
+    </form>
+</body>
+</html>

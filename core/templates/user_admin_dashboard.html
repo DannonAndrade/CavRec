@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Administration</title>
+</head>
+<body>
+    <h1>User Administration</h1>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Current Role</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.username }}</td>
+                <td>
+                    {% with role=u.groups.first %}
+                        {{ role.name|default:"(No role)" }}
+                    {% endwith %}
+                </td>
+                <td>
+                    <a href="{% url 'change_user_role' u.pk %}">Change Role</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No users found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

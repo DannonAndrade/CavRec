@@ -1,8 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 
-from .forms import UploadForm, AvatarForm
+from .forms import UploadForm, AvatarForm, ChangeUserRoleForm
 from .models import UploadedFile, UserProfile
 
 from .models import Conversation, Message
@@ -10,7 +11,18 @@ from .forms import MessageForm, StartConversationForm
 
 User = get_user_model()
 
+
+def is_user_admin(user):
+    return user.groups.filter(name='UserAdministrator').exists()
+
+
+def not_user_admin(user):
+    """Allows access only to users who are NOT User Administrators."""
+    return not is_user_admin(user)
+
+
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def upload_file(request):
     if request.method == 'POST':
         form = UploadForm(request.POST, request.FILES)
@@ -23,6 +35,7 @@ def upload_file(request):
 
 
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def file_list(request):
     files = UploadedFile.objects.all()
     return render(request, 'core/file_list.html', {'files': files})
@@ -40,18 +53,24 @@ def get_or_create_conversation(user1, user2):
 def home(request):
     return render(request, 'home.html')
 
+
 def is_president(user):
     return user.groups.filter(name="CIOPresident").exists()
+
 
 @user_passes_test(is_president)
 def president_dashboard(request):
     return render(request, "president_dashboard.html")
 
+
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def apply_page(request):
     return render(request, "apply.html")
 
+
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def profile(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
@@ -65,6 +84,7 @@ def profile(request):
 
 
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_list(request):
     """Inbox: list all conversations for the current user."""
     conversations = Conversation.objects.filter(participants=request.user)
@@ -77,6 +97,7 @@ def conversation_list(request):
 
 
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_detail(request, pk):
     """View a conversation and send replies."""
     conversation = get_object_or_404(Conversation, pk=pk)
@@ -105,6 +126,7 @@ def conversation_detail(request, pk):
 
 
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_create(request):
     """Start a new DM."""
     if request.method == 'POST':
@@ -123,6 +145,9 @@ def conversation_create(request):
     context = {'form': form}
     return render(request, 'conversation_create.html', context)
 
+
+@login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def delete_file(request, pk):
     file_obj = get_object_or_404(UploadedFile, pk=pk)
 
@@ -133,3 +158,44 @@ def delete_file(request, pk):
     file_obj.delete()
 
     return redirect('file_list')
+
+
+@user_passes_test(is_user_admin)
+def user_admin_dashboard(request):
+    """List all users (except User Administrators) and their current role."""
+    users = (
+        User.objects
+        .exclude(groups__name='UserAdministrator')
+        .prefetch_related('groups')
+        .order_by('username')
+    )
+    return render(request, 'user_admin_dashboard.html', {'users': users})
+
+
+@user_passes_test(is_user_admin)
+def change_user_role(request, user_id):
+    """Change the role of a single non-admin user."""
+    target = get_object_or_404(User, pk=user_id)
+
+    # Refuse to edit another User Administrator
+    if target.groups.filter(name='UserAdministrator').exists():
+        return redirect('user_admin_dashboard')
+
+    current_group = target.groups.exclude(name='UserAdministrator').first()
+
+    if request.method == 'POST':
+        form = ChangeUserRoleForm(request.POST)
+        if form.is_valid():
+            new_group = form.cleaned_data['group']
+            target.groups.set(
+                [new_group] if new_group else []
+            )
+            return redirect('user_admin_dashboard')
+    else:
+        form = ChangeUserRoleForm(initial={'group': current_group})
+
+    return render(request, 'change_user_role.html', {
+        'form': form,
+        'target': target,
+        'current_group': current_group,
+    })

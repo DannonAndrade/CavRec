@@ -13,5 +13,6 @@ urlpatterns = [
     path("upload/", upload_file, name="upload"),
     path("files/", file_list, name="file_list"),
     path("files/delete/<int:pk>/", delete_file, name="delete_file"),
-
+    path("user-admin/", views.user_admin_dashboard, name="user_admin_dashboard"),
+    path("user-admin/<int:user_id>/change-role/", views.change_user_role, name="change_user_role"),
 ]

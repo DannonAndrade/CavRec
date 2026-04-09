@@ -8,16 +8,20 @@
 
     <nav>
         <ul>
-            <li><a href="/profile/">Profile</a></li>
-            <li><a href="/apply/">Apply Page</a></li>
-            <li><a href="/messages/">Messages</a></li>
-            <li><a href="/messages/new/">New Message</a></li>
-            <li><a href="/dashboard/">President Dashboard</a></li>
-            <li><a href="/accounts/login/">Login</a></li>
-            <li><a href="/accounts/logout/">Logout</a></li>
-            <li><a href="/upload/">Upload File</a></li>
-            <li><a href="/files/">View Uploaded Files</a></li>
-
+            {% if user.groups.all|length and user.groups.first.name == 'UserAdministrator' %}
+                <li><a href="/user-admin/">User Administration</a></li>
+                <li><a href="/accounts/logout/">Logout</a></li>
+            {% else %}
+                <li><a href="/profile/">Profile</a></li>
+                <li><a href="/apply/">Apply Page</a></li>
+                <li><a href="/messages/">Messages</a></li>
+                <li><a href="/messages/new/">New Message</a></li>
+                <li><a href="/dashboard/">President Dashboard</a></li>
+                <li><a href="/accounts/login/">Login</a></li>
+                <li><a href="/accounts/logout/">Logout</a></li>
+                <li><a href="/upload/">Upload File</a></li>
+                <li><a href="/files/">View Uploaded Files</a></li>
+            {% endif %}
         </ul>
     </nav>
 </body>
