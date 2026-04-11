@@ -160,10 +160,15 @@ def delete_file(request, pk):
     return redirect('file_list')
 
 
-@user_passes_test(is_user_admin)
 def user_admin_dashboard(request):
-    users = UserProfile.objects.exclude(role="admin").select_related("user")
-    return render(request, 'user_admin_dashboard.html', {'users': users})
+    # If the logged-in user is a User Administrator (role="admin")
+    if request.user.profile.role == "admin":
+        users = UserProfile.objects.exclude(role="admin").exclude(role="ciopresident")
+    else:
+        # Real admins see everyone
+        users = UserProfile.objects.all()
+
+    return render(request, "user_admin_dashboard.html", {"users": users})
 
 
 @user_passes_test(is_user_admin)
@@ -175,7 +180,7 @@ def change_user_role(request, user_id):
         return redirect('user_admin_dashboard')
 
     # 2. User Admins cannot edit a CIO President
-    if request.user.profile.role != "admin" and profile.role == "ciopresident":
+    if profile.role == "ciopresident":
         return redirect("user_admin_dashboard")
 
     if request.method == 'POST':
@@ -199,3 +204,4 @@ def change_user_role(request, user_id):
         'profile': profile,
         'user': profile.user,
     })
+
