@@ -13,7 +13,7 @@ User = get_user_model()
 
 
 def is_user_admin(user):
-    return hasattr(user, "profile") and user.profile.role == "admin"
+    return user.profile.role == "admin"
 
 
 def not_user_admin(user):
