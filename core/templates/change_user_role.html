@@ -1,10 +1,14 @@
-<select name="role" id="role">
-    <option value="basic" {% if profile.role == "basic" %}selected{% endif %}>Basic User</option>
-    <option value="ciomember" {% if profile.role == "ciomember" %}selected{% endif %}>CIO Member</option>
-    <option value="cioofficer" {% if profile.role == "cioofficer" %}selected{% endif %}>CIO Officer</option>
+<h2>Change Role for {{ user.username }}</h2>
 
-    {% if request.user.profile.role == "admin" %}
-        <!-- Only REAL admins can assign ciopresident -->
-        <option value="ciopresident" {% if profile.role == "ciopresident" %}selected{% endif %}>CIO President</option>
-    {% endif %}
-</select>
+<form method="post">
+    {% csrf_token %}
+
+    <label for="role">Select new role:</label>
+    <select name="role" id="role">
+        <option value="basic" {% if profile.role == "basic" %}selected{% endif %}>Basic User</option>
+        <option value="ciomember" {% if profile.role == "ciomember" %}selected{% endif %}>CIO Member</option>
+        <option value="cioofficer" {% if profile.role == "cioofficer" %}selected{% endif %}>CIO Officer</option>
+    </select>
+
+    <button type="submit">Save</button>
+</form>
