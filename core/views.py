@@ -180,11 +180,11 @@ def change_user_role(request, user_id):
         return redirect('user_admin_dashboard')
 
     # 2. User Admins cannot edit a CIO President
-    if profile.role == "ciopresident":
+    if request.user.profile.role != "admin" and profile.role == "ciopresident":
         return redirect("user_admin_dashboard")
 
     if request.method == 'POST':
-        new_role = request.POST.get("role")
+        new_role = request.POST.get("role", "").strip().lower()
 
         # 3. User Admins cannot assign admin
         if request.user.profile.role != "admin" and new_role == "admin":
@@ -204,4 +204,3 @@ def change_user_role(request, user_id):
         'profile': profile,
         'user': profile.user,
     })
-
