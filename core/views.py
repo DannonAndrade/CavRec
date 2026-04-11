@@ -170,17 +170,28 @@ def user_admin_dashboard(request):
 def change_user_role(request, user_id):
     profile = get_object_or_404(UserProfile, user_id=user_id)
 
-    # User Admins cannot edit other User Admins
+    # 1. User Admins cannot edit other User Admins
     if profile.role == "admin":
         return redirect('user_admin_dashboard')
+
+    # 2. User Admins cannot edit a CIO President
+    if request.user.profile.role != "admin" and profile.role == "ciopresident":
+        return redirect("user_admin_dashboard")
 
     if request.method == 'POST':
         new_role = request.POST.get("role")
 
-        # User Admins cannot assign admin role
-        if new_role != "admin":
-            profile.role = new_role
-            profile.save()
+        # 3. User Admins cannot assign admin
+        if request.user.profile.role != "admin" and new_role == "admin":
+            return redirect("user_admin_dashboard")
+
+        # 4. User Admins cannot assign CIO President
+        if request.user.profile.role != "admin" and new_role == "ciopresident":
+            return redirect("user_admin_dashboard")
+
+        # 5. Save the new role (safe)
+        profile.role = new_role
+        profile.save()
 
         return redirect('user_admin_dashboard')
 
