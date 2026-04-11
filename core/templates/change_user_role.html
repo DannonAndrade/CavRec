@@ -1,17 +1,15 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Change Role – {{ target.username }}</title>
-</head>
-<body>
-    <h1>Change Role for {{ target.username }}</h1>
-    <p>Current role: <strong>{{ current_group.name|default:"(No role)" }}</strong></p>
+<h2>Change Role for {{ user.username }}</h2>
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Save</button>
-        <a href="{% url 'user_admin_dashboard' %}">Cancel</a>
-    </form>
-</body>
-</html>
+<form method="post">
+    {% csrf_token %}
+
+    <label for="role">Select new role:</label>
+    <select name="role" id="role">
+        <option value="basic" {% if profile.role =="basic" %}selected{% endif %}>Basic User</option>
+        <option value="ciomember" {% if profile.role =="ciomember" %}selected{% endif %}>CIO Member</option>
+        <option value="cioofficer" {% if profile.role =="cioofficer" %}selected{% endif %}>CIO Officer</option>
+        <option value="ciopresident" {% if profile.role =="ciopresident" %}selected{% endif %}>CIO President</option>
+    </select>
+
+    <button type="submit">Save</button>
+</form>

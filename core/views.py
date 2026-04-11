@@ -13,7 +13,7 @@ User = get_user_model()
 
 
 def is_user_admin(user):
-    return user.groups.filter(name='UserAdministrator').exists()
+    return hasattr(user, "profile") and user.profile.role == "admin"
 
 
 def not_user_admin(user):
@@ -55,7 +55,7 @@ def home(request):
 
 
 def is_president(user):
-    return user.groups.filter(name="CIOPresident").exists()
+    return hasattr(user, "profile") and user.profile.role == "ciopresident"
 
 
 @user_passes_test(is_president)
@@ -162,40 +162,29 @@ def delete_file(request, pk):
 
 @user_passes_test(is_user_admin)
 def user_admin_dashboard(request):
-    """List all users (except User Administrators) and their current role."""
-    users = (
-        User.objects
-        .exclude(groups__name='UserAdministrator')
-        .prefetch_related('groups')
-        .order_by('username')
-    )
+    users = UserProfile.objects.exclude(role="admin").select_related("user")
     return render(request, 'user_admin_dashboard.html', {'users': users})
 
 
 @user_passes_test(is_user_admin)
 def change_user_role(request, user_id):
-    """Change the role of a single non-admin user."""
-    target = get_object_or_404(User, pk=user_id)
+    profile = get_object_or_404(UserProfile, user_id=user_id)
 
-    # Refuse to edit another User Administrator
-    if target.groups.filter(name='UserAdministrator').exists():
+    # User Admins cannot edit other User Admins
+    if profile.role == "admin":
         return redirect('user_admin_dashboard')
 
-    current_group = target.groups.exclude(name='UserAdministrator').first()
-
     if request.method == 'POST':
-        form = ChangeUserRoleForm(request.POST)
-        if form.is_valid():
-            new_group = form.cleaned_data['group']
-            target.groups.set(
-                [new_group] if new_group else []
-            )
-            return redirect('user_admin_dashboard')
-    else:
-        form = ChangeUserRoleForm(initial={'group': current_group})
+        new_role = request.POST.get("role")
+
+        # User Admins cannot assign admin role
+        if new_role != "admin":
+            profile.role = new_role
+            profile.save()
+
+        return redirect('user_admin_dashboard')
 
     return render(request, 'change_user_role.html', {
-        'form': form,
-        'target': target,
-        'current_group': current_group,
+        'profile': profile,
+        'user': profile.user,
     })

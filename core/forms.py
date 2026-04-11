@@ -40,11 +40,15 @@ class AvatarForm(forms.ModelForm):
 
 
 class ChangeUserRoleForm(forms.Form):
-    """Lets a User Administrator reassign a user's group, excluding UserAdministrator."""
+    ROLE_CHOICES = [
+        ("basic", "Basic User"),
+        ("ciomember", "CIO Member"),
+        ("cioofficer", "CIO Officer"),
+        ("ciopresident", "CIO President"),
+    ]
 
-    group = forms.ModelChoiceField(
-        queryset=Group.objects.exclude(name='UserAdministrator').order_by('name'),
-        required=False,
-        empty_label='(No role)',
-        label='Role',
+    role = forms.ChoiceField(
+        choices=ROLE_CHOICES,
+        label="Role",
+        required=True
     )
