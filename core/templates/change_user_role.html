@@ -1,5 +1,3 @@
-<h2>Change Role for {{ user.username }}</h2>
-
 <form method="post">
     {% csrf_token %}
 
@@ -8,6 +6,10 @@
         <option value="basic" {% if profile.role == "basic" %}selected{% endif %}>Basic User</option>
         <option value="ciomember" {% if profile.role == "ciomember" %}selected{% endif %}>CIO Member</option>
         <option value="cioofficer" {% if profile.role == "cioofficer" %}selected{% endif %}>CIO Officer</option>
+
+        {% if request.user.profile.role == "admin" %}
+            <option value="ciopresident" {% if profile.role == "ciopresident" %}selected{% endif %}>CIO President</option>
+        {% endif %}
     </select>
 
     <button type="submit">Save</button>
