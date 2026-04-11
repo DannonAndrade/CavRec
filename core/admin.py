@@ -1,6 +1,6 @@
-from django.contrib import admin
 
-from .models import Conversation, Message
+from django.contrib import admin
+from .models import UserProfile, Conversation, Message
 
 
 @admin.register(Conversation)
@@ -16,3 +16,5 @@ class MessageAdmin(admin.ModelAdmin):
     def body_preview(self, obj):
         return obj.body[:50] + '...' if len(obj.body) > 50 else obj.body
     body_preview.short_description = 'Body'
+
+admin.site.register(UserProfile)
