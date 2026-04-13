@@ -51,7 +51,12 @@ def get_or_create_conversation(user1, user2):
 
 
 def home(request):
-    return render(request, 'home.html')
+    context = {}
+    if request.user.is_authenticated:
+        profile = getattr(request.user, 'profile', None)
+        context['is_president'] = profile and profile.role == 'ciopresident'
+        context['is_admin'] = profile and profile.role == 'admin'
+    return render(request, 'home.html', context)
 
 
 def is_president(user):
