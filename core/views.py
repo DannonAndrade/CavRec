@@ -65,7 +65,16 @@ def is_president(user):
 
 @user_passes_test(is_president)
 def president_dashboard(request):
-    return render(request, "president_dashboard.html")
+    members = UserProfile.objects.exclude(role='admin')
+    context = {
+        'total_members': members.count(),
+        'basic_count': members.filter(role='basic').count(),
+        'ciomember_count': members.filter(role='ciomember').count(),
+        'cioofficer_count': members.filter(role='cioofficer').count(),
+        'recent_files': UploadedFile.objects.order_by('-uploaded_at')[:5],
+        'recent_members': members.order_by('-user__date_joined')[:5],
+    }
+    return render(request, 'president_dashboard.html', context)
 
 
 @login_required
