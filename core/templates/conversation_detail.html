@@ -1,38 +1,237 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Conversation - CIO Manager</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ other_user.username }} — Messages — CIO Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fff;
+            color: #111;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav.topbar {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            height: 56px;
+            background: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar-brand {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #111;
+            text-decoration: none;
+            margin-right: 2.5rem;
+        }
+
+        .topbar-links {
+            display: flex;
+            gap: 0.25rem;
+            flex: 1;
+        }
+
+        .topbar-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .topbar-links a:hover { background: #f5f5f5; color: #111; }
+        .topbar-links a.active { color: #111; font-weight: 600; }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar-right a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+        }
+
+        .topbar-right a:hover { color: #111; }
+
+        .topbar-user {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #666;
+        }
+
+        main {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 2rem;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .breadcrumb {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+
+        .breadcrumb a {
+            color: #555;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        .conv-header {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .messages-list {
+            flex: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        .msg {
+            margin-bottom: 1rem;
+        }
+
+        .msg-meta {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 0.2rem;
+        }
+
+        .msg-meta strong {
+            color: #111;
+            font-weight: 600;
+        }
+
+        .msg-body {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .empty-msg {
+            color: #888;
+            font-size: 0.9rem;
+            padding: 1.5rem 0;
+        }
+
+        .reply-form {
+            border-top: 1px solid #e5e5e5;
+            padding-top: 1.25rem;
+            margin-top: auto;
+        }
+
+        .reply-form textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+            font-size: 0.88rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 0.75rem;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .reply-form textarea:focus { border-color: #999; }
+
+        .reply-form p { margin: 0; }
+        .reply-form label { display: none; }
+
+        .btn-send {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-send:hover { background: #333; }
+
+        @media (max-width: 600px) {
+            nav.topbar { padding: 0 1rem; }
+            main { padding: 1.5rem 1rem 1.5rem; }
+        }
+    </style>
 </head>
 <body>
-    <h1>Conversation with {{ other_user.username }}</h1>
 
-    <nav>
-        <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/profile/">Profile</a></li>
-            <li><a href="/messages/">Messages</a></li>
-            <li><a href="/messages/new/">New Message</a></li>
-            <li><a href="/accounts/login/">Login</a></li>
-            <li><a href="/accounts/logout/">Logout</a></li>
-        </ul>
+    <nav class="topbar">
+        <a class="topbar-brand" href="/">CIO Manager</a>
+        <div class="topbar-links">
+            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% url 'league_list' %}">Leagues</a>
+            <a href="/messages/" class="active">Messages</a>
+            <a href="/files/">Files</a>
+        </div>
+        <div class="topbar-right">
+            <a href="/accounts/logout/">Log out</a>
+            <a class="topbar-user" href="/profile/">{{ user.username|make_list|first|upper }}</a>
+        </div>
     </nav>
 
-    <div>
-        {% for msg in messages %}
-        <p>
-            <strong>{{ msg.sender.username }}</strong> ({{ msg.sent_at }}):<br>
-            {{ msg.body }}
-        </p>
-        {% empty %}
-        <p>No messages yet.</p>
-        {% endfor %}
-    </div>
+    <main>
+        <div class="breadcrumb">
+            <a href="/messages/">Messages</a> / {{ other_user.username }}
+        </div>
 
-    <h2>Reply</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Send</button>
-    </form>
+        <h1 class="conv-header">{{ other_user.username }}</h1>
+
+        <div class="messages-list">
+            {% for msg in messages %}
+                <div class="msg">
+                    <div class="msg-meta">
+                        <strong>{{ msg.sender.username }}</strong>
+                        &middot; {{ msg.sent_at|date:"M j" }} at {{ msg.sent_at|time:"g:i A" }}
+                    </div>
+                    <div class="msg-body">{{ msg.body }}</div>
+                </div>
+            {% empty %}
+                <p class="empty-msg">No messages yet. Send the first one below.</p>
+            {% endfor %}
+        </div>
+
+        <form class="reply-form" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-send">Send</button>
+        </form>
+    </main>
+
 </body>
 </html>

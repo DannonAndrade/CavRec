@@ -3,256 +3,304 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>President Dashboard – CIO Manager</title>
+    <title>Dashboard — CIO Manager</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #f4f6f9;
-            color: #1a1a2e;
+            background: #fff;
+            color: #111;
             min-height: 100vh;
         }
 
-        header {
-            background: #1a1a2e;
-            color: white;
-            padding: 1rem 2rem;
+        nav.topbar {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 0 2rem;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            height: 56px;
+            background: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
-        header h1 { font-size: 1.2rem; letter-spacing: 0.05em; }
-
-        header nav { display: flex; gap: 1.5rem; }
-
-        header a {
-            color: #a0c4ff;
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-
-        header a:hover { color: white; }
-
-        main {
-            max-width: 1000px;
-            margin: 2.5rem auto;
-            padding: 0 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
-
-        .page-title {
-            font-size: 1.5rem;
+        .topbar-brand {
             font-weight: 700;
+            font-size: 1.05rem;
+            color: #111;
+            text-decoration: none;
+            margin-right: 2.5rem;
         }
 
-        .page-subtitle {
-            color: #666;
-            font-size: 0.9rem;
-            margin-top: 0.3rem;
+        .topbar-links {
+            display: flex;
+            gap: 0.25rem;
+            flex: 1;
         }
 
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        .topbar-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .topbar-links a:hover { background: #f5f5f5; color: #111; }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
             gap: 1rem;
         }
 
-        .stat-card {
-            background: white;
-            border-radius: 12px;
-            padding: 1.2rem 1.4rem;
-            border: 1px solid #e2e8f0;
+        .topbar-right a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+        }
+
+        .topbar-right a:hover { color: #111; }
+
+        .topbar-user {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e8e8e8;
             display: flex;
-            flex-direction: column;
-            gap: 0.3rem;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #666;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
+        }
+
+        .page-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: #888;
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-row {
+            display: flex;
+            gap: 1px;
+            background: #e5e5e5;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .stat-cell {
+            flex: 1;
+            background: #fff;
+            padding: 1rem 1.1rem;
+        }
+
+        .stat-num {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
         }
 
         .stat-label {
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             color: #888;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
+            margin-top: 0.15rem;
         }
 
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #1a1a2e;
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.5rem;
         }
 
         .panel {
-            background: white;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
             overflow: hidden;
+            margin-bottom: 2rem;
         }
-
-        .panel-header {
-            padding: 1rem 1.4rem;
-            border-bottom: 1px solid #e2e8f0;
-            font-weight: 600;
-            font-size: 0.95rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .panel-header a {
-            font-size: 0.8rem;
-            color: #4a90d9;
-            text-decoration: none;
-            font-weight: 400;
-        }
-
-        .panel-header a:hover { text-decoration: underline; }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.88rem;
         }
 
         th {
             text-align: left;
-            padding: 0.7rem 1.4rem;
-            background: #f8fafc;
+            padding: 0.6rem 1rem;
+            background: #fafafa;
+            font-size: 0.72rem;
+            font-weight: 600;
             color: #888;
-            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-bottom: 1px solid #e2e8f0;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #e5e5e5;
         }
 
         td {
-            padding: 0.8rem 1.4rem;
-            border-bottom: 1px solid #f1f5f9;
-            color: #1a1a2e;
+            padding: 0.65rem 1rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #f0f0f0;
         }
 
         tr:last-child td { border-bottom: none; }
 
-        .badge {
+        .role-tag {
             display: inline-block;
-            padding: 0.2rem 0.6rem;
-            border-radius: 99px;
             font-size: 0.72rem;
             font-weight: 600;
-            text-transform: capitalize;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            background: #f0f0f0;
+            color: #555;
         }
 
-        .badge-basic      { background: #f1f5f9; color: #64748b; }
-        .badge-ciomember  { background: #dbeafe; color: #1d4ed8; }
-        .badge-cioofficer { background: #ede9fe; color: #6d28d9; }
-        .badge-ciopresident { background: #fef3c7; color: #b45309; }
-
-        .empty {
-            padding: 1.5rem 1.4rem;
-            color: #aaa;
+        .empty-row {
+            padding: 1.5rem 1rem;
+            color: #888;
             font-size: 0.88rem;
+        }
+
+        .panel-footer {
+            padding: 0.5rem 1rem;
+            background: #fafafa;
+            border-top: 1px solid #e5e5e5;
+            text-align: right;
+        }
+
+        .panel-footer a {
+            font-size: 0.8rem;
+            color: #555;
+            text-decoration: none;
+        }
+
+        .panel-footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            nav.topbar { padding: 0 1rem; }
+            main { padding: 1.5rem 1rem 4rem; }
+            .stat-row { flex-wrap: wrap; }
+            .stat-cell { flex: 1 1 45%; }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>CIO Manager</h1>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/accounts/logout/">Logout</a>
-        </nav>
-    </header>
+    <nav class="topbar">
+        <a class="topbar-brand" href="/">CIO Manager</a>
+        <div class="topbar-links">
+            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% url 'league_list' %}">Leagues</a>
+            <a href="/messages/">Messages</a>
+            <a href="/files/">Files</a>
+        </div>
+        <div class="topbar-right">
+            <a href="/accounts/logout/">Log out</a>
+            <a class="topbar-user" href="/profile/">{{ request.user.username|make_list|first|upper }}</a>
+        </div>
+    </nav>
 
     <main>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Organization overview</p>
 
-        <div>
-            <p class="page-title">📊 President Dashboard</p>
-            <p class="page-subtitle">Welcome back, {{ request.user.username }}. Here's an overview of your organization.</p>
-        </div>
-
-        <div class="stat-grid">
-            <div class="stat-card">
-                <span class="stat-label">Total Members</span>
-                <span class="stat-value">{{ total_members }}</span>
+        <div class="stat-row">
+            <div class="stat-cell">
+                <div class="stat-num">{{ total_members }}</div>
+                <div class="stat-label">Total</div>
             </div>
-            <div class="stat-card">
-                <span class="stat-label">Basic Users</span>
-                <span class="stat-value">{{ basic_count }}</span>
+            <div class="stat-cell">
+                <div class="stat-num">{{ basic_count }}</div>
+                <div class="stat-label">Basic</div>
             </div>
-            <div class="stat-card">
-                <span class="stat-label">CIO Members</span>
-                <span class="stat-value">{{ ciomember_count }}</span>
+            <div class="stat-cell">
+                <div class="stat-num">{{ ciomember_count }}</div>
+                <div class="stat-label">Members</div>
             </div>
-            <div class="stat-card">
-                <span class="stat-label">CIO Officers</span>
-                <span class="stat-value">{{ cioofficer_count }}</span>
+            <div class="stat-cell">
+                <div class="stat-num">{{ cioofficer_count }}</div>
+                <div class="stat-label">Officers</div>
             </div>
         </div>
 
+        <div class="section-label">Recent Members</div>
         <div class="panel">
-            <div class="panel-header">
-                🧑‍🤝‍🧑 Recent Members
-            </div>
             {% if recent_members %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Username</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Joined</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for profile in recent_members %}
-                        <tr>
-                            <td>{{ profile.user.username }}</td>
-                            <td>{{ profile.user.email }}</td>
-                            <td>
-                                <span class="badge badge-{{ profile.role }}">
-                                    {{ profile.get_role_display }}
-                                </span>
-                            </td>
-                            <td>{{ profile.user.date_joined|date:"M d, Y" }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in recent_members %}
+                    <tr>
+                        <td>{{ profile.user.username }}</td>
+                        <td style="color:#888;">{{ profile.user.email }}</td>
+                        <td><span class="role-tag">{{ profile.get_role_display }}</span></td>
+                        <td style="color:#888;">{{ profile.user.date_joined|date:"M j, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
             {% else %}
-                <p class="empty">No members yet.</p>
+                <p class="empty-row">No members yet.</p>
             {% endif %}
         </div>
 
+        <div class="section-label">Recent Uploads</div>
         <div class="panel">
-            <div class="panel-header">
-                📁 Recent Uploads
-                <a href="/files/">View all</a>
-            </div>
             {% if recent_files %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>File</th>
-                            <th>Uploaded</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for f in recent_files %}
-                        <tr>
-                            <td>{{ f.file.name }}</td>
-                            <td>{{ f.uploaded_at|date:"M d, Y" }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Uploaded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in recent_files %}
+                    <tr>
+                        <td>{{ f.file.name }}</td>
+                        <td style="color:#888;">{{ f.uploaded_at|date:"M j, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="panel-footer">
+                <a href="/files/">View all files</a>
+            </div>
             {% else %}
-                <p class="empty">No files uploaded yet.</p>
+                <p class="empty-row">No files uploaded yet.</p>
             {% endif %}
         </div>
-
     </main>
 
 </body>

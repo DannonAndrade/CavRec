@@ -1,19 +1,152 @@
-<h2>User Administration</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Administration — CIO Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-<table>
-    <tr>
-        <th>User</th>
-        <th>Current Role</th>
-        <th>Change Role</th>
-    </tr>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fff;
+            color: #111;
+            min-height: 100vh;
+        }
 
-    {% for p in users %}
-    <tr>
-        <td>{{ p.user.username }}</td>
-        <td>{{ p.role }}</td>
-        <td>
-            <a href="{% url 'change_user_role' p.user.id %}">Change</a>
-        </td>
-    </tr>
-    {% endfor %}
-</table>
+        nav.topbar {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            height: 56px;
+            background: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar-brand {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #111;
+            text-decoration: none;
+            margin-right: 2.5rem;
+        }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar-right a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+        }
+
+        .topbar-right a:hover { color: #111; }
+
+        main {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
+        }
+
+        .page-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.6rem 1rem;
+            background: #fafafa;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        td {
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        .role-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.12rem 0.45rem;
+            border-radius: 4px;
+            background: #f0f0f0;
+            color: #555;
+        }
+
+        td a {
+            color: #111;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 600px) {
+            nav.topbar { padding: 0 1rem; }
+            main { padding: 1.5rem 1rem 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="topbar">
+        <a class="topbar-brand" href="/">CIO Manager</a>
+        <div class="topbar-right">
+            <a href="/">Home</a>
+            <a href="/accounts/logout/">Log out</a>
+        </div>
+    </nav>
+
+    <main>
+        <h1 class="page-title">User Administration</h1>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in users %}
+                <tr>
+                    <td>{{ p.user.username }}</td>
+                    <td><span class="role-tag">{{ p.get_role_display }}</span></td>
+                    <td style="text-align:right;">
+                        <a href="{% url 'change_user_role' p.user.id %}">Change role</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+
+</body>
+</html>

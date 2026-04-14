@@ -3,161 +3,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messages – CIO Manager</title>
+    <title>Messages — CIO Manager</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #f4f6f9;
-            color: #1a1a2e;
+            background: #fff;
+            color: #111;
             min-height: 100vh;
         }
 
-        header {
-            background: #1a1a2e;
-            color: white;
-            padding: 1rem 2rem;
+        nav.topbar {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 0 2rem;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            height: 56px;
+            background: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
-        header h1 { font-size: 1.2rem; letter-spacing: 0.05em; }
-
-        header nav { display: flex; gap: 1.5rem; }
-
-        header a {
-            color: #a0c4ff;
+        .topbar-brand {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #111;
             text-decoration: none;
-            font-size: 0.9rem;
+            margin-right: 2.5rem;
         }
 
-        header a:hover { color: white; }
+        .topbar-links {
+            display: flex;
+            gap: 0.25rem;
+            flex: 1;
+        }
+
+        .topbar-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .topbar-links a:hover { background: #f5f5f5; color: #111; }
+        .topbar-links a.active { color: #111; font-weight: 600; }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar-right a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+        }
+
+        .topbar-right a:hover { color: #111; }
+
+        .topbar-user {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #666;
+        }
 
         main {
-            max-width: 640px;
-            margin: 2.5rem auto;
-            padding: 0 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
         }
 
-        .top-row {
+        .page-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
         }
 
         .page-title {
-            font-size: 1.4rem;
-            font-weight: 700;
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
         }
 
-        .btn {
-            display: inline-block;
-            background: #1a1a2e;
-            color: white;
-            padding: 0.6rem 1.2rem;
-            border-radius: 8px;
+        .btn-new {
             text-decoration: none;
-            font-size: 0.88rem;
-            transition: background 0.2s;
+            background: #111;
+            color: #fff;
+            padding: 0.45rem 1rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: background 0.15s;
         }
 
-        .btn:hover { background: #2d2d4e; }
+        .btn-new:hover { background: #333; }
 
-        .panel {
-            background: white;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
+        .conv-list {
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
             overflow: hidden;
         }
 
         .conv-item {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            padding: 1rem 1.4rem;
+            gap: 0.85rem;
+            padding: 0.8rem 1rem;
             text-decoration: none;
-            color: #1a1a2e;
-            border-bottom: 1px solid #f1f5f9;
-            transition: background 0.15s;
+            color: #111;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.12s;
         }
 
         .conv-item:last-child { border-bottom: none; }
-        .conv-item:hover { background: #f8fafc; }
+        .conv-item:hover { background: #fafafa; }
 
         .conv-avatar {
-            width: 44px;
-            height: 44px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: #e2e8f0;
+            background: #e8e8e8;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #666;
             flex-shrink: 0;
         }
 
-        .conv-info { flex: 1; }
-
         .conv-name {
-            font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            flex: 1;
         }
 
         .conv-time {
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             color: #aaa;
-            white-space: nowrap;
         }
 
         .empty {
-            padding: 2rem 1.4rem;
             text-align: center;
-            color: #aaa;
+            padding: 3rem 1rem;
+            color: #888;
             font-size: 0.9rem;
+        }
+
+        .empty a {
+            color: #111;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 600px) {
+            nav.topbar { padding: 0 1rem; }
+            main { padding: 1.5rem 1rem 4rem; }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>CIO Manager</h1>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/accounts/logout/">Logout</a>
-        </nav>
-    </header>
+    <nav class="topbar">
+        <a class="topbar-brand" href="/">CIO Manager</a>
+        <div class="topbar-links">
+            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% url 'league_list' %}">Leagues</a>
+            <a href="/messages/" class="active">Messages</a>
+            <a href="/files/">Files</a>
+        </div>
+        <div class="topbar-right">
+            <a href="/accounts/logout/">Log out</a>
+            <a class="topbar-user" href="/profile/">{{ user.username|make_list|first|upper }}</a>
+        </div>
+    </nav>
 
     <main>
-
-        <div class="top-row">
-            <p class="page-title">💬 Messages</p>
-            <a class="btn" href="/messages/new/">+ New Message</a>
+        <div class="page-header">
+            <h1 class="page-title">Messages</h1>
+            <a class="btn-new" href="/messages/new/">New message</a>
         </div>
 
-        <div class="panel">
-            {% if conv_data %}
+        {% if conv_data %}
+            <div class="conv-list">
                 {% for item in conv_data %}
-                    <a class="conv-item" href="{% url 'conversation_detail' pk=item.conversation.pk %}">
-                        <div class="conv-avatar">👤</div>
-                        <div class="conv-info">
-                            <p class="conv-name">{{ item.other_user.username }}</p>
-                        </div>
-                        <span class="conv-time">{{ item.conversation.updated_at|timesince }} ago</span>
-                    </a>
+                <a class="conv-item" href="{% url 'conversation_detail' pk=item.conversation.pk %}">
+                    <span class="conv-avatar">{{ item.other_user.username|make_list|first|upper }}</span>
+                    <span class="conv-name">{{ item.other_user.username }}</span>
+                    <span class="conv-time">{{ item.conversation.updated_at|timesince }} ago</span>
+                </a>
                 {% endfor %}
-            {% else %}
-                <div class="empty">
-                    No conversations yet.<br>
-                    <a href="/messages/new/">Start one →</a>
-                </div>
-            {% endif %}
-        </div>
-
+            </div>
+        {% else %}
+            <p class="empty">No conversations yet. <a href="/messages/new/">Start one</a></p>
+        {% endif %}
     </main>
 
 </body>

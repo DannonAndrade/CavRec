@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in — CIO Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fff;
+            color: #111;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav.topbar {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            height: 56px;
+        }
+
+        .topbar-brand {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #111;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 360px;
+            margin: auto;
+            padding: 2rem 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            width: 100%;
+            padding: 0.65rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #111;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s;
+            font-family: inherit;
+        }
+
+        .social-btn:hover { background: #fafafa; border-color: #bbb; }
+
+        .social-btn svg { flex-shrink: 0; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+            color: #aaa;
+            font-size: 0.8rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e5e5e5;
+        }
+
+        form p {
+            margin-bottom: 0.85rem;
+        }
+
+        form p label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 0.3rem;
+        }
+
+        form p input[type="text"],
+        form p input[type="email"],
+        form p input[type="password"] {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        form p input:focus { border-color: #999; }
+
+        .errorlist {
+            list-style: none;
+            color: #dc2626;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn-primary {
+            display: block;
+            width: 100%;
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 0.65rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary:hover { background: #333; }
+
+        .help-links {
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: 0.84rem;
+            color: #888;
+        }
+
+        .help-links a {
+            color: #555;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .help-links a:hover { color: #111; }
+
+        @media (max-width: 480px) {
+            .container { padding: 1.5rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="topbar">
+        <a class="topbar-brand" href="/">CIO Manager</a>
+    </nav>
+
+    <div class="container">
+        <h1>Sign in</h1>
+
+        {% load socialaccount %}
+        <a class="social-btn" href="{% provider_login_url 'google' %}">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z" fill="#4285F4"/>
+                <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z" fill="#34A853"/>
+                <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.997 8.997 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z" fill="#FBBC05"/>
+                <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+        </a>
+
+        <div class="divider">or</div>
+
+        <form method="post" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+            {% endif %}
+            <button type="submit" class="btn-primary">Sign in</button>
+        </form>
+
+        <div class="help-links">
+            <a href="{% url 'account_reset_password' %}">Forgot password?</a>
+            &nbsp;&middot;&nbsp;
+            <a href="{% url 'account_signup' %}">Create an account</a>
+        </div>
+    </div>
+
+</body>
+</html>

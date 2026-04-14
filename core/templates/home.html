@@ -9,203 +9,312 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #f4f6f9;
-            color: #1a1a2e;
+            background: #fff;
+            color: #111;
             min-height: 100vh;
         }
 
-        header {
-            background: #1a1a2e;
-            color: white;
-            padding: 1rem 2rem;
+        nav.topbar {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 0 2rem;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            height: 56px;
+            background: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
-        header h1 { font-size: 1.2rem; letter-spacing: 0.05em; }
-
-        header a {
-            color: #a0c4ff;
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-
-        header a:hover { color: white; }
-
-        main {
-            max-width: 900px;
-            margin: 3rem auto;
-            padding: 0 1.5rem;
-        }
-
-        .welcome {
-            font-size: 1.6rem;
+        .topbar-brand {
             font-weight: 700;
-            margin-bottom: 0.4rem;
+            font-size: 1.05rem;
+            color: #111;
+            text-decoration: none;
+            margin-right: 2.5rem;
+            letter-spacing: -0.01em;
         }
 
-        .subtitle {
-            color: #666;
-            margin-bottom: 2rem;
-            font-size: 0.95rem;
+        .topbar-links {
+            display: flex;
+            gap: 0.25rem;
+            flex: 1;
         }
 
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        .topbar-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 0.875rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .topbar-links a:hover { background: #f5f5f5; color: #111; }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
             gap: 1rem;
         }
 
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 1.5rem 1.2rem;
+        .topbar-right a {
             text-decoration: none;
-            color: #1a1a2e;
-            border: 1px solid #e2e8f0;
-            transition: box-shadow 0.2s, transform 0.2s;
+            color: #555;
+            font-size: 0.875rem;
+        }
+
+        .topbar-right a:hover { color: #111; }
+
+        .topbar-user {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e8e8e8;
             display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .card:hover {
-            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-            transform: translateY(-2px);
-        }
-
-        .card-icon { font-size: 1.8rem; }
-        .card-title { font-weight: 600; font-size: 0.95rem; }
-        .card-desc { font-size: 0.8rem; color: #888; }
-
-        .login-box {
-            background: white;
-            border-radius: 12px;
-            padding: 2rem;
-            text-align: center;
-            border: 1px solid #e2e8f0;
-            max-width: 360px;
-        }
-
-        .login-box p {
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
             color: #666;
-            margin-bottom: 1.2rem;
-            font-size: 0.95rem;
+            text-decoration: none;
         }
 
-        .btn {
+        .topbar-user:hover { background: #ddd; }
+
+        main {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        .greeting {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2.5rem;
+            color: #111;
+            letter-spacing: -0.02em;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.6rem;
+        }
+
+        .link-list {
+            list-style: none;
+            margin-bottom: 2rem;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .link-list li { border-bottom: 1px solid #f0f0f0; }
+        .link-list li:last-child { border-bottom: none; }
+
+        .link-list a {
+            display: flex;
+            align-items: center;
+            padding: 0.85rem 1rem;
+            text-decoration: none;
+            color: #111;
+            transition: background 0.12s;
+        }
+
+        .link-list a:hover { background: #fafafa; }
+
+        .link-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .link-desc {
+            font-size: 0.8rem;
+            color: #888;
+            margin-left: 0.5rem;
+        }
+
+        .link-arrow {
+            margin-left: auto;
+            color: #ccc;
+            font-size: 0.85rem;
+        }
+
+        .login-container {
+            max-width: 380px;
+            margin: 6rem auto;
+            text-align: center;
+            padding: 0 1.5rem;
+        }
+
+        .login-container h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-container p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .btn-login {
             display: inline-block;
-            background: #1a1a2e;
-            color: white;
-            padding: 0.7rem 1.5rem;
+            background: #111;
+            color: #fff;
+            padding: 0.7rem 2rem;
             border-radius: 8px;
             text-decoration: none;
             font-size: 0.9rem;
-            transition: background 0.2s;
+            font-weight: 500;
+            transition: background 0.15s;
         }
 
-        .btn:hover { background: #2d2d4e; }
+        .btn-login:hover { background: #333; }
+
+        @media (max-width: 600px) {
+            nav.topbar { padding: 0 1rem; }
+            .topbar-links { gap: 0; }
+            .topbar-links a { padding: 0.4rem 0.5rem; font-size: 0.8rem; }
+            main { padding: 2rem 1rem 4rem; }
+        }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>CIO Manager</h1>
-        {% if user.is_authenticated %}
-            <a href="/accounts/logout/">Logout</a>
-        {% else %}
-            <a href="/accounts/login/">Login</a>
+    {% if user.is_authenticated %}
+    <nav class="topbar">
+        <a class="topbar-brand" href="/">CIO Manager</a>
+        {% if not is_admin %}
+        <div class="topbar-links">
+            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% url 'league_list' %}">Leagues</a>
+            <a href="/messages/">Messages</a>
+            <a href="/files/">Files</a>
+        </div>
         {% endif %}
-    </header>
+        <div class="topbar-right">
+            <a href="/accounts/logout/">Log out</a>
+            <a class="topbar-user" href="/profile/">{{ user.username|make_list|first|upper }}</a>
+        </div>
+    </nav>
+    {% endif %}
 
     <main>
         {% if user.is_authenticated %}
 
-            <p class="welcome">Welcome back, {{ user.username }} 👋</p>
-
             {% if is_admin %}
-                <p class="subtitle">You are logged in as a User Administrator.</p>
-                <div class="card-grid">
-                    <a class="card" href="/user-admin/">
-                        <span class="card-icon">🛠️</span>
-                        <span class="card-title">User Admin</span>
-                        <span class="card-desc">Manage users and roles</span>
-                    </a>
-                    <a class="card" href="/accounts/logout/">
-                        <span class="card-icon">🚪</span>
-                        <span class="card-title">Logout</span>
-                        <span class="card-desc">Sign out of your account</span>
-                    </a>
-                </div>
-
-            {% else %}
-                <p class="subtitle">What would you like to do today?</p>
-                <div class="card-grid">
-
-                    <a class="card" href="{% url 'my_schedule' %}">
-                        <span class="card-icon">🏀</span>
-                        <span class="card-title">My Schedule</span>
-                        <span class="card-desc">Upcoming games for your teams</span>
-                    </a>
-
-                    <a class="card" href="{% url 'league_list' %}">
-                        <span class="card-icon">🔎</span>
-                        <span class="card-title">Browse teams</span>
-                        <span class="card-desc">Find a league and join a team</span>
-                    </a>
-
-                    <a class="card" href="/profile/">
-                        <span class="card-icon">👤</span>
-                        <span class="card-title">My Profile</span>
-                        <span class="card-desc">View and edit your profile</span>
-                    </a>
-
-                    <a class="card" href="/messages/">
-                        <span class="card-icon">💬</span>
-                        <span class="card-title">Messages</span>
-                        <span class="card-desc">View your conversations</span>
-                    </a>
-
-                    <a class="card" href="/messages/new/">
-                        <span class="card-icon">✉️</span>
-                        <span class="card-title">New Message</span>
-                        <span class="card-desc">Start a new conversation</span>
-                    </a>
-
-                    <a class="card" href="/apply/">
-                        <span class="card-icon">📋</span>
-                        <span class="card-title">Apply</span>
-                        <span class="card-desc">Submit an application</span>
-                    </a>
-
-                    <a class="card" href="/upload/">
-                        <span class="card-icon">📤</span>
-                        <span class="card-title">Upload File</span>
-                        <span class="card-desc">Share files with the team</span>
-                    </a>
-
-                    <a class="card" href="/files/">
-                        <span class="card-icon">📁</span>
-                        <span class="card-title">View Files</span>
-                        <span class="card-desc">Browse uploaded files</span>
-                    </a>
-
-                    {% if is_president %}
-                        <a class="card" href="/dashboard/">
-                            <span class="card-icon">📊</span>
-                            <span class="card-title">President Dashboard</span>
-                            <span class="card-desc">Manage the organization</span>
+                <p class="greeting">Admin Panel</p>
+                <div class="section-label">Administration</div>
+                <ul class="link-list">
+                    <li>
+                        <a href="/user-admin/">
+                            <span class="link-label">Manage Users</span>
+                            <span class="link-desc">Assign roles, review accounts</span>
+                            <span class="link-arrow">&rsaquo;</span>
                         </a>
-                    {% endif %}
+                    </li>
+                </ul>
+            {% else %}
+                <p class="greeting">Hey, {{ user.first_name|default:user.username }}.</p>
 
-                </div>
+                <div class="section-label">Sports</div>
+                <ul class="link-list">
+                    <li>
+                        <a href="{% url 'my_schedule' %}">
+                            <span class="link-label">My Schedule</span>
+                            <span class="link-desc">Upcoming games</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'league_list' %}">
+                            <span class="link-label">Browse Leagues</span>
+                            <span class="link-desc">Find and join teams</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="section-label">Communication</div>
+                <ul class="link-list">
+                    <li>
+                        <a href="/messages/">
+                            <span class="link-label">Messages</span>
+                            <span class="link-desc">Conversations</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/messages/new/">
+                            <span class="link-label">New Message</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="section-label">Resources</div>
+                <ul class="link-list">
+                    <li>
+                        <a href="/upload/">
+                            <span class="link-label">Upload File</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/files/">
+                            <span class="link-label">Files</span>
+                            <span class="link-desc">Shared documents</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/apply/">
+                            <span class="link-label">Apply</span>
+                            <span class="link-desc">Submit an application</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                </ul>
+
+                {% if is_president %}
+                <div class="section-label">Organization</div>
+                <ul class="link-list">
+                    <li>
+                        <a href="/dashboard/">
+                            <span class="link-label">President Dashboard</span>
+                            <span class="link-desc">Overview &amp; stats</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                </ul>
+                {% endif %}
+
+                <div class="section-label">Account</div>
+                <ul class="link-list">
+                    <li>
+                        <a href="/profile/">
+                            <span class="link-label">Profile</span>
+                            <span class="link-desc">{{ user.email }}</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                </ul>
+
             {% endif %}
 
         {% else %}
-            <div class="login-box">
-                <p>Sign in to access the CIO Manager dashboard.</p>
-                <a class="btn" href="/accounts/login/">Login</a>
+            <div class="login-container">
+                <h2>CIO Manager</h2>
+                <p>Sign in to manage your teams, schedules, and organization.</p>
+                <a class="btn-login" href="/accounts/login/">Sign in</a>
             </div>
         {% endif %}
     </main>
