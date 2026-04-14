@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ league.name }} — Teams</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1a1a2e; }
+        h1 { font-size: 1.4rem; margin-bottom: 0.35rem; }
+        p.sub { color: #666; margin-bottom: 1rem; font-size: 0.95rem; }
+        .flash { list-style: none; padding: 0; margin: 0 0 1rem; }
+        .flash li { padding: 0.65rem 0.85rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .flash .success { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+        .flash .info { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+        th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+        tr:last-child td { border-bottom: none; }
+        .muted { color: #64748b; font-size: 0.9rem; }
+        button.join {
+            background: #1a1a2e; color: #fff; border: none; padding: 0.45rem 0.85rem; border-radius: 8px;
+            font-size: 0.85rem; cursor: pointer;
+        }
+        button.join:hover { background: #2d2d4e; }
+        a.back { color: #2563eb; text-decoration: none; font-size: 0.9rem; }
+        a.back:hover { text-decoration: underline; }
+        .nav { margin-bottom: 1rem; }
+        .empty { color: #666; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <p class="nav"><a class="back" href="{% url 'league_list' %}">← All leagues</a> &nbsp;·&nbsp; <a class="back" href="{% url 'home' %}">Home</a></p>
+    <h1>{{ league.name }}</h1>
+    <p class="sub">Teams in this league. You can only be on <strong>one team per league</strong>; joining another team here switches you. Your games show on <strong>My schedule</strong>.</p>
+
+    {% if messages %}
+        <ul class="flash">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if team_rows %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>Members</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in team_rows %}
+                    <tr>
+                        <td><strong>{{ row.team.name }}</strong></td>
+                        <td class="muted">{{ row.member_count }}</td>
+                        <td style="text-align:right;">
+                            {% if row.is_member %}
+                                <span class="muted">You’re on this team</span>
+                            {% else %}
+                                <form method="post" action="{% url 'team_join' row.team.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="join">Join team</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty">No teams in this league yet. Add teams in the admin site.</p>
+    {% endif %}
+</body>
+</html>

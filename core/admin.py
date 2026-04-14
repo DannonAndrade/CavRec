@@ -1,6 +1,43 @@
-
 from django.contrib import admin
-from .models import UserProfile, Conversation, Message
+from .models import (
+    UserProfile,
+    Conversation,
+    Message,
+    League,
+    Team,
+    TeamMembership,
+    Game,
+)
+
+
+class TeamMembershipInline(admin.TabularInline):
+    model = TeamMembership
+    extra = 1
+
+
+@admin.register(League)
+class LeagueAdmin(admin.ModelAdmin):
+    list_display = ["id", "name"]
+
+
+@admin.register(Team)
+class TeamAdmin(admin.ModelAdmin):
+    list_display = ["id", "name", "league", "captain"]
+    list_filter = ["league"]
+    inlines = [TeamMembershipInline]
+
+
+@admin.register(Game)
+class GameAdmin(admin.ModelAdmin):
+    list_display = ["id", "start_at", "location", "home_team", "away_team", "status"]
+    list_filter = ["status", "home_team__league"]
+
+
+@admin.register(TeamMembership)
+class TeamMembershipAdmin(admin.ModelAdmin):
+    list_display = ["id", "user", "league", "team", "joined_at"]
+    list_filter = ["league", "team__league"]
+    search_fields = ["user__username"]
 
 
 @admin.register(Conversation)

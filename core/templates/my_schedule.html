@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My schedule</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1a1a2e; }
+        h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        p.meta { color: #666; margin-bottom: 1.5rem; font-size: 0.95rem; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1rem 1.1rem;
+            margin-bottom: 0.75rem;
+            background: #fff;
+        }
+        .when { font-weight: 600; }
+        .where { color: #444; margin-top: 0.35rem; }
+        .matchup { font-size: 0.9rem; color: #555; margin-top: 0.35rem; }
+        a.back { color: #2563eb; text-decoration: none; font-size: 0.9rem; }
+        a.back:hover { text-decoration: underline; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+    <p><a class="back" href="{% url 'home' %}">← Home</a></p>
+    <h1>My upcoming games</h1>
+    <p class="meta">Games for teams you are on (scheduled, from today onward).</p>
+
+    {% if rows %}
+        <ul>
+            {% for row in rows %}
+                {% with g=row.game %}
+                <li>
+                    <div class="when">{{ g.start_at|date:"l, M j, Y" }} at {{ g.start_at|time:"g:i A" }} — {{ g.location }}</div>
+                    <div class="matchup">{{ row.my_team.name }} vs {{ row.opponent.name }} ({{ row.my_team.league.name }})</div>
+                </li>
+                {% endwith %}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No upcoming games. Ask a captain to add you to a team in the admin site, or create sample data under <strong>Leagues / Teams / Games</strong>.</p>
+    {% endif %}
+</body>
+</html>

@@ -143,6 +143,18 @@
                 <p class="subtitle">What would you like to do today?</p>
                 <div class="card-grid">
 
+                    <a class="card" href="{% url 'my_schedule' %}">
+                        <span class="card-icon">🏀</span>
+                        <span class="card-title">My Schedule</span>
+                        <span class="card-desc">Upcoming games for your teams</span>
+                    </a>
+
+                    <a class="card" href="{% url 'league_list' %}">
+                        <span class="card-icon">🔎</span>
+                        <span class="card-title">Browse teams</span>
+                        <span class="card-desc">Find a league and join a team</span>
+                    </a>
+
                     <a class="card" href="/profile/">
                         <span class="card-icon">👤</span>
                         <span class="card-title">My Profile</span>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leagues</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1a1a2e; }
+        h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        p.sub { color: #666; margin-bottom: 1.25rem; font-size: 0.95rem; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { margin-bottom: 0.5rem; }
+        a.league {
+            display: block; padding: 1rem 1.1rem; border: 1px solid #e2e8f0; border-radius: 10px;
+            text-decoration: none; color: #1a1a2e; background: #fff;
+        }
+        a.league:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .count { font-size: 0.85rem; color: #666; }
+        a.back { color: #2563eb; text-decoration: none; font-size: 0.9rem; }
+        a.back:hover { text-decoration: underline; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+    <p><a class="back" href="{% url 'home' %}">← Home</a></p>
+    <h1>Browse leagues</h1>
+    <p class="sub">Pick a league to see teams and join one.</p>
+
+    {% if leagues %}
+        <ul>
+            {% for league in leagues %}
+                <li>
+                    <a class="league" href="{% url 'league_teams' league.id %}">
+                        <strong>{{ league.name }}</strong>
+                        <span class="count"> — {{ league.team_count }} team{{ league.team_count|pluralize }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No leagues yet. Add a league in the admin site first.</p>
+    {% endif %}
+</body>
+</html>

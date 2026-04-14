@@ -1,12 +1,17 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.db import transaction
+from django.db.models import Q, Count
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from .forms import UploadForm, AvatarForm, ChangeUserRoleForm
 from .models import UploadedFile, UserProfile
 
-from .models import Conversation, Message
+from .models import Conversation, Message, Game, TeamMembership, League, Team
 from .forms import MessageForm, StartConversationForm
 
 User = get_user_model()
@@ -75,6 +80,96 @@ def president_dashboard(request):
         'recent_members': members.order_by('-user__date_joined')[:5],
     }
     return render(request, 'president_dashboard.html', context)
+
+
+@login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
+def my_schedule(request):
+    """Upcoming games for teams the current user belongs to."""
+    team_ids = list(
+        TeamMembership.objects.filter(user=request.user).values_list("team_id", flat=True)
+    )
+    if not team_ids:
+        return render(request, "my_schedule.html", {"rows": []})
+
+    team_id_set = set(team_ids)
+    now = timezone.now()
+    games = (
+        Game.objects.filter(start_at__gte=now, status="scheduled")
+        .filter(Q(home_team_id__in=team_id_set) | Q(away_team_id__in=team_id_set))
+        .select_related("home_team", "away_team", "home_team__league")
+        .order_by("start_at")[:20]
+    )
+
+    rows = []
+    for g in games:
+        if g.home_team_id in team_id_set:
+            rows.append({"game": g, "my_team": g.home_team, "opponent": g.away_team})
+        else:
+            rows.append({"game": g, "my_team": g.away_team, "opponent": g.home_team})
+
+    return render(request, "my_schedule.html", {"rows": rows})
+
+
+@login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
+def league_list(request):
+    """Browse all leagues; each links to its team list."""
+    leagues = League.objects.annotate(team_count=Count("teams", distinct=True)).order_by("name")
+    return render(request, "leagues/league_list.html", {"leagues": leagues})
+
+
+@login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
+def league_teams(request, league_id):
+    """Browse teams in one league; join adds a TeamMembership for the current user."""
+    league = get_object_or_404(League, pk=league_id)
+    teams = (
+        Team.objects.filter(league=league)
+        .annotate(member_count=Count("memberships", distinct=True))
+        .order_by("name")
+    )
+    membership = TeamMembership.objects.filter(
+        user=request.user, league=league
+    ).first()
+    user_team_id_in_league = membership.team_id if membership else None
+    team_rows = [
+        {
+            "team": t,
+            "member_count": t.member_count,
+            "is_member": t.id == user_team_id_in_league,
+        }
+        for t in teams
+    ]
+    return render(
+        request,
+        "leagues/league_teams.html",
+        {"league": league, "team_rows": team_rows},
+    )
+
+
+@login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
+@require_POST
+def team_join(request, team_id):
+    """Put the user on this team in its league (one team per league; switching replaces)."""
+    team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+    with transaction.atomic():
+        obj, created = TeamMembership.objects.update_or_create(
+            user=request.user,
+            league=team.league,
+            defaults={"team": team},
+        )
+    if not created and obj.team_id == team.id:
+        messages.info(request, f'You are already on "{team.name}".')
+    elif not created:
+        messages.success(
+            request,
+            f'You switched to "{team.name}" in {team.league.name} (one team per league).',
+        )
+    else:
+        messages.success(request, f'You joined "{team.name}" in {team.league.name}.')
+    return redirect("league_teams", league_id=team.league_id)
 
 
 @login_required

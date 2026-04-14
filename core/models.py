@@ -73,3 +73,82 @@ class UploadedFile(models.Model):
 
     def __str__(self):
         return self.file.name
+
+
+class League(models.Model):
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Team(models.Model):
+    league = models.ForeignKey(League, on_delete=models.CASCADE, related_name="teams")
+    name = models.CharField(max_length=200)
+    captain = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="captained_teams",
+    )
+
+    class Meta:
+        unique_together = [["league", "name"]]
+
+    def __str__(self):
+        return f"{self.name} ({self.league})"
+
+
+class TeamMembership(models.Model):
+    """One row per (user, league): a user can only belong to one team in each league."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="team_memberships",
+    )
+    league = models.ForeignKey(
+        League,
+        on_delete=models.CASCADE,
+        related_name="team_memberships",
+    )
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="memberships")
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [["user", "league"]]
+
+    def save(self, *args, **kwargs):
+        if self.team_id:
+            self.league_id = self.team.league_id
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.user} @ {self.team}"
+
+
+class Game(models.Model):
+    home_team = models.ForeignKey(
+        Team, on_delete=models.CASCADE, related_name="home_games"
+    )
+    away_team = models.ForeignKey(
+        Team, on_delete=models.CASCADE, related_name="away_games"
+    )
+    start_at = models.DateTimeField()
+    location = models.CharField(max_length=300)
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ("scheduled", "Scheduled"),
+            ("final", "Final"),
+        ],
+        default="scheduled",
+    )
+
+    class Meta:
+        ordering = ["start_at"]
+
+    def __str__(self):
+        return f"{self.home_team} vs {self.away_team} @ {self.start_at}"
