@@ -1,37 +1,164 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Messages - CIO Manager</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages – CIO Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #1a1a2e;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 { font-size: 1.2rem; letter-spacing: 0.05em; }
+
+        header nav { display: flex; gap: 1.5rem; }
+
+        header a {
+            color: #a0c4ff;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        header a:hover { color: white; }
+
+        main {
+            max-width: 640px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #1a1a2e;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.88rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: #2d2d4e; }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .conv-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.4rem;
+            text-decoration: none;
+            color: #1a1a2e;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.15s;
+        }
+
+        .conv-item:last-child { border-bottom: none; }
+        .conv-item:hover { background: #f8fafc; }
+
+        .conv-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .conv-info { flex: 1; }
+
+        .conv-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .conv-time {
+            font-size: 0.78rem;
+            color: #aaa;
+            white-space: nowrap;
+        }
+
+        .empty {
+            padding: 2rem 1.4rem;
+            text-align: center;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
 <body>
-    <h1>Messages</h1>
 
-    <nav>
-        <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/profile/">Profile</a></li>
-            <li><a href="/apply/">Apply Page</a></li>
-            <li><a href="/dashboard/">President Dashboard</a></li>
-            <li><a href="/messages/new/">New Message</a></li>
-            <li><a href="/accounts/login/">Login</a></li>
-            <li><a href="/accounts/logout/">Logout</a></li>
-        </ul>
-    </nav>
+    <header>
+        <h1>CIO Manager</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/accounts/logout/">Logout</a>
+        </nav>
+    </header>
 
-    <p><a href="/messages/new/">Start a new conversation</a></p>
+    <main>
 
-    {% if conv_data %}
-    <ul>
-        {% for item in conv_data %}
-        <li>
-            <a href="{% url 'conversation_detail' pk=item.conversation.pk %}">
-                {{ item.other_user.username }} — {{ item.conversation.updated_at|timesince }} ago
-            </a>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p>No conversations yet.</p>
-    {% endif %}
+        <div class="top-row">
+            <p class="page-title">💬 Messages</p>
+            <a class="btn" href="/messages/new/">+ New Message</a>
+        </div>
+
+        <div class="panel">
+            {% if conv_data %}
+                {% for item in conv_data %}
+                    <a class="conv-item" href="{% url 'conversation_detail' pk=item.conversation.pk %}">
+                        <div class="conv-avatar">👤</div>
+                        <div class="conv-info">
+                            <p class="conv-name">{{ item.other_user.username }}</p>
+                        </div>
+                        <span class="conv-time">{{ item.conversation.updated_at|timesince }} ago</span>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div class="empty">
+                    No conversations yet.<br>
+                    <a href="/messages/new/">Start one →</a>
+                </div>
+            {% endif %}
+        </div>
+
+    </main>
+
 </body>
 </html>
