@@ -73,3 +73,18 @@ class UploadedFile(models.Model):
 
     def __str__(self):
         return self.file.name
+    
+class Game(models.Model):
+    title = models.CharField(max_length=200)
+    opponent = models.CharField(max_length=200)
+    date = models.DateField()
+    time = models.TimeField()
+    location = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['date', 'time']
+
+    def __str__(self):
+        return f"{self.title} vs {self.opponent} on {self.date}"
