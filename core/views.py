@@ -152,6 +152,44 @@ def league_teams(request, league_id):
 
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
+def team_detail(request, team_id):
+    team = get_object_or_404(
+        Team.objects.select_related("league"),
+        pk=team_id,
+    )
+    memberships = (
+        TeamMembership.objects.filter(team=team)
+        .select_related("user")
+        .order_by("joined_at")
+    )
+    is_member = TeamMembership.objects.filter(
+        user=request.user, team=team
+    ).exists()
+    now = timezone.now()
+    upcoming_games = (
+        Game.objects.filter(
+            Q(home_team=team) | Q(away_team=team),
+            start_at__gte=now,
+            status="scheduled",
+        )
+        .select_related("home_team", "away_team", "home_team__league")
+        .order_by("start_at")[:20]
+    )
+    return render(
+        request,
+        "leagues/team_detail.html",
+        {
+            "team": team,
+            "memberships": memberships,
+            "is_officer": is_officer(request.user),
+            "is_member": is_member,
+            "upcoming_games": upcoming_games,
+        },
+    )
+
+
+@login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 @require_POST
 def team_join(request, team_id):
     """Put the user on this team in its league (one team per league; switching replaces)."""
@@ -176,7 +214,7 @@ def team_join(request, team_id):
         )
     else:
         messages.success(request, f'You joined "{team.name}" in {team.league.name}.')
-    return redirect("league_teams", league_id=team.league_id)
+    return redirect("team_detail", team_id=team.id)
 
 
 @login_required

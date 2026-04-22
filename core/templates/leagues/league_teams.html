@@ -201,6 +201,16 @@
             background: #f7f7f7;
         }
 
+        a.team-name-link {
+            color: #111;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a.team-name-link:hover {
+            text-decoration: underline;
+        }
+
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
             main { padding: 1.5rem 1rem 4rem; }
@@ -264,7 +274,9 @@
                 <tbody>
                     {% for row in team_rows %}
                     <tr>
-                        <td><strong>{{ row.team.name }}</strong></td>
+                        <td>
+                            <a class="team-name-link" href="{% url 'team_detail' row.team.id %}">{{ row.team.name }}</a>
+                        </td>
                         <td class="muted">{{ row.member_count }}</td>
                         {% if is_officer %}
                         <td>

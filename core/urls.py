@@ -9,6 +9,7 @@ urlpatterns = [
     path("leagues/", views.league_list, name="league_list"),
     path("leagues/<int:league_id>/teams/", views.league_teams, name="league_teams"),
     path("leagues/<int:league_id>/teams/new/", views.team_create, name="team_create"),
+    path("teams/<int:team_id>/", views.team_detail, name="team_detail"),
     path("teams/<int:team_id>/edit/", views.team_edit, name="team_edit"),
     path("teams/<int:team_id>/delete/", views.team_delete, name="team_delete"),
     path("teams/<int:team_id>/join/", views.team_join, name="team_join"),

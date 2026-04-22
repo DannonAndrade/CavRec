@@ -22,7 +22,7 @@ class LeagueAdmin(admin.ModelAdmin):
 
 @admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
-    list_display = ["id", "name", "league", "captain"]
+    list_display = ["id", "name", "league"]
     list_filter = ["league"]
     inlines = [TeamMembershipInline]
 

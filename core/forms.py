@@ -55,7 +55,7 @@ class ChangeUserRoleForm(forms.Form):
 class TeamForm(forms.ModelForm):
     class Meta:
         model = Team
-        fields = ["name", "captain"]
+        fields = ["name"]
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "Team name"}),
         }
