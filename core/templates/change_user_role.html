@@ -151,8 +151,7 @@
                 <label for="role">Role</label>
                 <select name="role" id="role">
                     <option value="basic" {% if profile.role == "basic" %}selected{% endif %}>Basic User</option>
-                    <option value="ciomember" {% if profile.role == "ciomember" %}selected{% endif %}>CIO Member</option>
-                    <option value="cioofficer" {% if profile.role == "cioofficer" %}selected{% endif %}>CIO Officer</option>
+                    <option value="officer" {% if profile.role == "officer" %}selected{% endif %}>Officer</option>
                 </select>
             </div>
             <button type="submit" class="btn-save">Save</button>

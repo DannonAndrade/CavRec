@@ -179,6 +179,28 @@
             font-size: 0.9rem;
         }
 
+        .actions-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.8rem;
+            text-decoration: none;
+            color: #111;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #f7f7f7;
+        }
+
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
             main { padding: 1.5rem 1rem 4rem; }
@@ -208,7 +230,11 @@
 
         <div class="page-header">
             <h1 class="page-title">{{ league.name }}</h1>
+            {% if is_officer %}
+            <p class="page-subtitle">Officer management view for teams in this league.</p>
+            {% else %}
             <p class="page-subtitle">One team per league. Joining a different team will switch you over.</p>
+            {% endif %}
         </div>
 
         {% if messages %}
@@ -219,13 +245,20 @@
             </ul>
         {% endif %}
 
+        {% if is_officer %}
+            <div class="actions-row">
+                <a class="btn" href="{% url 'team_create' league.id %}">Create Team</a>
+            </div>
+        {% endif %}
+
         {% if team_rows %}
             <table>
                 <thead>
                     <tr>
                         <th>Team</th>
                         <th>Members</th>
-                        <th></th>
+                        {% if is_officer %}<th>Manage</th>{% endif %}
+                        {% if not is_officer %}<th></th>{% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -233,16 +266,27 @@
                     <tr>
                         <td><strong>{{ row.team.name }}</strong></td>
                         <td class="muted">{{ row.member_count }}</td>
-                        <td style="text-align:right;">
-                            {% if row.is_member %}
-                                <span class="muted">Joined</span>
-                            {% else %}
-                                <form method="post" action="{% url 'team_join' row.team.id %}" style="display:inline;">
-                                    {% csrf_token %}
-                                    <button type="submit" class="join">Join</button>
-                                </form>
-                            {% endif %}
+                        {% if is_officer %}
+                        <td>
+                            <a class="btn" href="{% url 'team_edit' row.team.id %}">Edit</a>
+                            <form method="post" action="{% url 'team_delete' row.team.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn">Delete</button>
+                            </form>
                         </td>
+                        {% endif %}
+                        {% if not is_officer %}
+                            <td style="text-align:right;">
+                                {% if row.is_member %}
+                                    <span class="muted">Joined</span>
+                                {% else %}
+                                    <form method="post" action="{% url 'team_join' row.team.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="join">Join</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>

@@ -8,7 +8,7 @@ from django.db.models import Q, Count
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import UploadForm, AvatarForm, ChangeUserRoleForm
+from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm
 from .models import UploadedFile, UserProfile
 
 from .models import Conversation, Message, Game, TeamMembership, League, Team
@@ -18,7 +18,7 @@ User = get_user_model()
 
 
 def is_user_admin(user):
-    return user.profile.role == "admin"
+    return hasattr(user, "profile") and user.profile.role == "admin"
 
 
 def not_user_admin(user):
@@ -26,8 +26,12 @@ def not_user_admin(user):
     return not is_user_admin(user)
 
 
+def is_officer(user):
+    return hasattr(user, "profile") and user.profile.role == "officer"
+
+
 @login_required
-@user_passes_test(not_user_admin, login_url='/user-admin/')
+@user_passes_test(is_officer, login_url='/')
 def upload_file(request):
     if request.method == 'POST':
         form = UploadForm(request.POST, request.FILES)
@@ -59,23 +63,18 @@ def home(request):
     context = {}
     if request.user.is_authenticated:
         profile = getattr(request.user, 'profile', None)
-        context['is_president'] = profile and profile.role == 'ciopresident'
+        context['is_officer'] = profile and profile.role == 'officer'
         context['is_admin'] = profile and profile.role == 'admin'
     return render(request, 'home.html', context)
 
 
-def is_president(user):
-    return hasattr(user, "profile") and user.profile.role == "ciopresident"
-
-
-@user_passes_test(is_president)
+@user_passes_test(is_officer)
 def president_dashboard(request):
     members = UserProfile.objects.exclude(role='admin')
     context = {
         'total_members': members.count(),
         'basic_count': members.filter(role='basic').count(),
-        'ciomember_count': members.filter(role='ciomember').count(),
-        'cioofficer_count': members.filter(role='cioofficer').count(),
+        'officer_count': members.filter(role='officer').count(),
         'recent_files': UploadedFile.objects.order_by('-uploaded_at')[:5],
         'recent_members': members.order_by('-user__date_joined')[:5],
     }
@@ -86,6 +85,9 @@ def president_dashboard(request):
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def my_schedule(request):
     """Upcoming games for teams the current user belongs to."""
+    if is_officer(request.user):
+        return redirect("master_schedule")
+
     team_ids = list(
         TeamMembership.objects.filter(user=request.user).values_list("team_id", flat=True)
     )
@@ -144,7 +146,7 @@ def league_teams(request, league_id):
     return render(
         request,
         "leagues/league_teams.html",
-        {"league": league, "team_rows": team_rows},
+        {"league": league, "team_rows": team_rows, "is_officer": is_officer(request.user)},
     )
 
 
@@ -153,6 +155,11 @@ def league_teams(request, league_id):
 @require_POST
 def team_join(request, team_id):
     """Put the user on this team in its league (one team per league; switching replaces)."""
+    if is_officer(request.user):
+        messages.info(request, "Officers manage teams and cannot join teams.")
+        team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+        return redirect("league_teams", league_id=team.league_id)
+
     team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
     with transaction.atomic():
         obj, created = TeamMembership.objects.update_or_create(
@@ -176,6 +183,127 @@ def team_join(request, team_id):
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def apply_page(request):
     return render(request, "apply.html")
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def team_create(request, league_id):
+    league = get_object_or_404(League, pk=league_id)
+    if request.method == "POST":
+        form = TeamForm(request.POST)
+        if form.is_valid():
+            team = form.save(commit=False)
+            team.league = league
+            team.save()
+            return redirect("league_teams", league_id=league.id)
+    else:
+        form = TeamForm()
+    return render(
+        request,
+        "leagues/team_form.html",
+        {"form": form, "league": league, "mode": "create"},
+    )
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def team_edit(request, team_id):
+    team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+    if request.method == "POST":
+        form = TeamForm(request.POST, instance=team)
+        if form.is_valid():
+            form.save()
+            return redirect("league_teams", league_id=team.league_id)
+    else:
+        form = TeamForm(instance=team)
+    return render(
+        request,
+        "leagues/team_form.html",
+        {"form": form, "league": team.league, "team": team, "mode": "edit"},
+    )
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+@require_POST
+def team_delete(request, team_id):
+    team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+    league_id = team.league_id
+    team.delete()
+    return redirect("league_teams", league_id=league_id)
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def game_manage(request):
+    games = (
+        Game.objects.select_related("home_team", "away_team", "home_team__league")
+        .order_by("start_at")
+    )
+    return render(request, "games/manage.html", {"games": games})
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def master_schedule(request):
+    games = (
+        Game.objects.filter(start_at__gte=timezone.now())
+        .select_related("home_team", "away_team", "home_team__league")
+        .order_by("start_at")
+    )
+    return render(request, "games/master_schedule.html", {"games": games})
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def game_create(request):
+    if request.method == "POST":
+        form = GameForm(request.POST)
+        if form.is_valid():
+            game = form.save(commit=False)
+            if game.home_team_id == game.away_team_id:
+                form.add_error("away_team", "Away team must be different from home team.")
+            elif game.home_team.league_id != game.away_team.league_id:
+                form.add_error("away_team", "Teams must be in the same league.")
+            else:
+                game.save()
+                return redirect("game_manage")
+    else:
+        form = GameForm()
+    return render(request, "games/game_form.html", {"form": form, "mode": "create"})
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def game_edit(request, game_id):
+    game = get_object_or_404(Game, pk=game_id)
+    if request.method == "POST":
+        form = GameForm(request.POST, instance=game)
+        if form.is_valid():
+            updated = form.save(commit=False)
+            if updated.home_team_id == updated.away_team_id:
+                form.add_error("away_team", "Away team must be different from home team.")
+            elif updated.home_team.league_id != updated.away_team.league_id:
+                form.add_error("away_team", "Teams must be in the same league.")
+            else:
+                updated.save()
+                return redirect("game_manage")
+    else:
+        form = GameForm(instance=game)
+    return render(
+        request,
+        "games/game_form.html",
+        {"form": form, "game": game, "mode": "edit"},
+    )
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+@require_POST
+def game_delete(request, game_id):
+    game = get_object_or_404(Game, pk=game_id)
+    game.delete()
+    return redirect("game_manage")
 
 
 @login_required
@@ -256,7 +384,7 @@ def conversation_create(request):
 
 
 @login_required
-@user_passes_test(not_user_admin, login_url='/user-admin/')
+@user_passes_test(is_officer, login_url='/')
 def delete_file(request, pk):
     file_obj = get_object_or_404(UploadedFile, pk=pk)
 
@@ -269,14 +397,9 @@ def delete_file(request, pk):
     return redirect('file_list')
 
 
+@user_passes_test(is_user_admin, login_url='/')
 def user_admin_dashboard(request):
-    # If the logged-in user is a User Administrator (role="admin")
-    if request.user.profile.role == "admin":
-        users = UserProfile.objects.exclude(role="admin").exclude(role="ciopresident")
-    else:
-        # Real admins see everyone
-        users = UserProfile.objects.all()
-
+    users = UserProfile.objects.exclude(role="admin")
     return render(request, "user_admin_dashboard.html", {"users": users})
 
 
@@ -288,22 +411,12 @@ def change_user_role(request, user_id):
     if profile.role == "admin":
         return redirect('user_admin_dashboard')
 
-    # 2. User Admins cannot edit a CIO President
-    if request.user.profile.role != "admin" and profile.role == "ciopresident":
-        return redirect("user_admin_dashboard")
-
     if request.method == 'POST':
         new_role = request.POST.get("role", "").strip().lower()
-
-        # 3. User Admins cannot assign admin
-        if request.user.profile.role != "admin" and new_role == "admin":
+        allowed_roles = {"basic", "officer"}
+        if new_role not in allowed_roles:
             return redirect("user_admin_dashboard")
 
-        # 4. User Admins cannot assign CIO President
-        if request.user.profile.role != "admin" and new_role == "ciopresident":
-            return redirect("user_admin_dashboard")
-
-        # 5. Save the new role (safe)
         profile.role = new_role
         profile.save()
 

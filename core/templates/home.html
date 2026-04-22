@@ -228,9 +228,9 @@
                 <div class="section-label">Sports</div>
                 <ul class="link-list">
                     <li>
-                        <a href="{% url 'my_schedule' %}">
-                            <span class="link-label">My Schedule</span>
-                            <span class="link-desc">Upcoming games</span>
+                        <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">
+                            <span class="link-label">{% if is_officer %}Master Schedule{% else %}My Schedule{% endif %}</span>
+                            <span class="link-desc">{% if is_officer %}All upcoming games{% else %}Upcoming games{% endif %}</span>
                             <span class="link-arrow">&rsaquo;</span>
                         </a>
                     </li>
@@ -262,12 +262,14 @@
 
                 <div class="section-label">Resources</div>
                 <ul class="link-list">
+                    {% if is_officer %}
                     <li>
                         <a href="/upload/">
                             <span class="link-label">Upload File</span>
                             <span class="link-arrow">&rsaquo;</span>
                         </a>
                     </li>
+                    {% endif %}
                     <li>
                         <a href="/files/">
                             <span class="link-label">Files</span>
@@ -275,22 +277,29 @@
                             <span class="link-arrow">&rsaquo;</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="/apply/">
-                            <span class="link-label">Apply</span>
-                            <span class="link-desc">Submit an application</span>
-                            <span class="link-arrow">&rsaquo;</span>
-                        </a>
-                    </li>
                 </ul>
 
-                {% if is_president %}
+                {% if is_officer %}
                 <div class="section-label">Organization</div>
                 <ul class="link-list">
                     <li>
                         <a href="/dashboard/">
-                            <span class="link-label">President Dashboard</span>
+                            <span class="link-label">Officer Dashboard</span>
                             <span class="link-desc">Overview &amp; stats</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'league_list' %}">
+                            <span class="link-label">Manage Teams</span>
+                            <span class="link-desc">Create and update teams</span>
+                            <span class="link-arrow">&rsaquo;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'game_manage' %}">
+                            <span class="link-label">Manage Games</span>
+                            <span class="link-desc">Schedule and edit games</span>
                             <span class="link-arrow">&rsaquo;</span>
                         </a>
                     </li>

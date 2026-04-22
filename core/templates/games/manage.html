@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Games — CIO Manager</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: #111; margin: 0; }
+        main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        h1 { font-size: 1.35rem; margin: 0; }
+        .btn { border: 1px solid #ddd; border-radius: 6px; padding: 0.35rem 0.7rem; text-decoration: none; color: #111; background: #fff; font-size: 0.82rem; cursor: pointer; }
+        .btn:hover { background: #f7f7f7; }
+        table { width: 100%; border-collapse: collapse; border: 1px solid #e5e5e5; }
+        th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid #f0f0f0; font-size: 0.88rem; }
+        th { background: #fafafa; color: #777; font-size: 0.75rem; text-transform: uppercase; }
+        .muted { color: #777; }
+        .back { margin: 0 0 0.75rem; font-size: 0.88rem; }
+        .back a { color: #555; text-decoration: none; }
+        .back a:hover { text-decoration: underline; color: #111; }
+    </style>
+</head>
+<body>
+    <main>
+        <p class="back"><a href="{% url 'home' %}">← Back to home</a></p>
+        <div class="header">
+            <h1>Manage Games</h1>
+            <a class="btn" href="{% url 'game_create' %}">New Game</a>
+        </div>
+        {% if games %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Matchup</th>
+                    <th>Start</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for game in games %}
+                <tr>
+                    <td>{{ game.home_team.name }} vs {{ game.away_team.name }}</td>
+                    <td class="muted">{{ game.start_at|date:"M j, Y g:i A" }}</td>
+                    <td class="muted">{{ game.location }}</td>
+                    <td class="muted">{{ game.get_status_display }}</td>
+                    <td>
+                        <a class="btn" href="{% url 'game_edit' game.id %}">Edit</a>
+                        <form method="post" action="{% url 'game_delete' game.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No games yet.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

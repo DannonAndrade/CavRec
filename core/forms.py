@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from .models import UploadedFile, UserProfile
+from .models import UploadedFile, UserProfile, Team, Game
 
 from .models import Message
 
@@ -42,9 +42,7 @@ class AvatarForm(forms.ModelForm):
 class ChangeUserRoleForm(forms.Form):
     ROLE_CHOICES = [
         ("basic", "Basic User"),
-        ("ciomember", "CIO Member"),
-        ("cioofficer", "CIO Officer"),
-        ("ciopresident", "CIO President"),
+        ("officer", "Officer"),
     ]
 
     role = forms.ChoiceField(
@@ -52,3 +50,22 @@ class ChangeUserRoleForm(forms.Form):
         label="Role",
         required=True
     )
+
+
+class TeamForm(forms.ModelForm):
+    class Meta:
+        model = Team
+        fields = ["name", "captain"]
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "Team name"}),
+        }
+
+
+class GameForm(forms.ModelForm):
+    class Meta:
+        model = Game
+        fields = ["home_team", "away_team", "start_at", "location", "status"]
+        widgets = {
+            "start_at": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+            "location": forms.TextInput(attrs={"placeholder": "Gym or court location"}),
+        }

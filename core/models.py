@@ -43,9 +43,7 @@ class Message(models.Model):
 class UserProfile(models.Model):
     ROLE_CHOICES = [
         ("basic", "Basic User"),
-        ("ciomember", "CIO Member"),
-        ("cioofficer", "CIO Officer"),
-        ("ciopresident", "CIO President"),
+        ("officer", "Officer"),
         ("admin", "User Administrator"),
     ]
 
