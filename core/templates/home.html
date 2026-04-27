@@ -433,11 +433,314 @@
     {% endif %}
 
 {% else %}
-    <div class="login-container">
-        <div class="login-logo"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></div>
-        <p class="login-sub">UVA intramural sports — manage your teams, schedules, and leagues.</p>
-        <a class="btn-login" href="/accounts/login/">Sign in</a>
+<style>
+    body { background: #fff; }
+    main { max-width: 100% !important; padding: 0 !important; }
+
+    .lp-hero {
+        text-align: center;
+        padding: 3.5rem 1.5rem 2.5rem;
+    }
+    .lp-logo {
+        font-size: 4rem;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        margin-bottom: 1rem;
+    }
+    .lp-welcome {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #232D4B;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.4rem;
+    }
+    .lp-tagline {
+        color: #888;
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+    }
+    .lp-signin {
+        display: inline-block;
+        background: #232D4B;
+        color: #fff;
+        padding: 0.8rem 2.5rem;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.15s;
+    }
+    .lp-signin:hover { background: #1a2038; }
+
+    .lp-show {
+        max-width: 620px;
+        margin: 0 auto 4rem;
+        padding: 0 1.5rem;
+    }
+    .lp-card {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e8e8e8;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+        background: #fff;
+    }
+    .lp-progress { height: 3px; background: #f0f0f0; }
+    .lp-progress-fill { height: 100%; background: #E57200; width: 0%; }
+    .lp-track-outer { overflow: hidden; }
+    .lp-track { display: flex; transition: transform 0.45s cubic-bezier(.4,0,.2,1); }
+    .lp-slide { min-width: 100%; display: flex; flex-direction: column; }
+
+    .lp-img {
+        height: 300px;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: stretch;
+    }
+    .lp-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .lp-cap { padding: 1.25rem 1.5rem 1.5rem; background: #fff; }
+    .lp-phrase {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #111;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.3rem;
+    }
+    .lp-desc { font-size: 0.9rem; color: #E57200; font-weight: 500; }
+
+    .lp-dots {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.25rem;
+    }
+    .lp-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        border: none;
+        background: #ddd;
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.2s, transform 0.2s;
+    }
+    .lp-dot.active { background: #E57200; transform: scale(1.4); }
+
+    /* CSS mockups */
+    .mock {
+        width: 100%; height: 100%;
+        padding: 1.25rem 1.25rem 0.75rem;
+        display: flex; flex-direction: column; gap: 0.55rem;
+        overflow: hidden;
+    }
+    .mock-sched { background: #eef2fb; }
+    .mock-teams { background: #fff8f0; }
+    .mock-chat  { background: #f0fdf4; }
+
+    .mock-hdr {
+        font-size: 0.68rem; font-weight: 700;
+        color: #aaa; text-transform: uppercase;
+        letter-spacing: 0.06em; padding: 0 0.15rem;
+        margin-bottom: 0.15rem;
+    }
+    .mock-row {
+        background: #fff;
+        border: 1px solid #e8e8e8;
+        border-radius: 8px;
+        padding: 0.6rem 0.85rem;
+        display: flex; align-items: center; gap: 0.65rem;
+        font-size: 0.8rem;
+    }
+    .mock-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .mock-info { flex: 1; min-width: 0; }
+    .mock-main { font-weight: 600; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mock-sub  { color: #aaa; font-size: 0.72rem; margin-top: 0.1rem; }
+    .mock-badge {
+        font-size: 0.62rem; font-weight: 700;
+        padding: 0.15rem 0.4rem; border-radius: 4px;
+        text-transform: uppercase; flex-shrink: 0;
+    }
+    .mock-av {
+        width: 26px; height: 26px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
+    }
+    .mock-msg { display: flex; gap: 0.45rem; align-items: flex-end; }
+    .mock-msg.me { flex-direction: row-reverse; }
+    .mock-bubble {
+        max-width: 72%; padding: 0.4rem 0.65rem;
+        border-radius: 12px; font-size: 0.78rem; line-height: 1.35;
+    }
+    .mock-msg:not(.me) .mock-bubble { background: #fff; color: #111; border: 1px solid #e8e8e8; border-bottom-left-radius: 3px; }
+    .mock-msg.me .mock-bubble        { background: #232D4B; color: #fff; border-bottom-right-radius: 3px; }
+
+    @media (max-width: 600px) {
+        .lp-logo { font-size: 3rem; }
+        .lp-welcome { font-size: 1.3rem; }
+        .lp-img { height: 230px; }
+    }
+</style>
+
+<div class="lp-hero">
+    <div class="lp-logo"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></div>
+    <h1 class="lp-welcome">Welcome to CavRec</h1>
+    <p class="lp-tagline">UVA's intramural sports platform</p>
+    <a class="lp-signin" href="/accounts/login/">Sign In</a>
+</div>
+
+<div class="lp-show">
+    <div class="lp-card">
+        <div class="lp-progress"><div class="lp-progress-fill" id="lpFill"></div></div>
+        <div class="lp-track-outer">
+            <div class="lp-track" id="lpTrack">
+
+                <!-- Slide 1: Schedule -->
+                <div class="lp-slide">
+                    <div class="lp-img">
+                        <div class="mock mock-sched">
+                            <div class="mock-hdr">Upcoming Games</div>
+                            <div class="mock-row">
+                                <div class="mock-dot" style="background:#E57200"></div>
+                                <div class="mock-info">
+                                    <div class="mock-main">Wahoos vs Cav Men</div>
+                                    <div class="mock-sub">Today · 6:00 PM · Slaughter Rec</div>
+                                </div>
+                                <span class="mock-badge" style="background:#fff8e1;color:#b45309;">Home</span>
+                            </div>
+                            <div class="mock-row">
+                                <div class="mock-dot" style="background:#232D4B"></div>
+                                <div class="mock-info">
+                                    <div class="mock-main">Cav Men vs Blue Team</div>
+                                    <div class="mock-sub">Fri Apr 30 · 7:30 PM · North Gym</div>
+                                </div>
+                                <span class="mock-badge" style="background:#e8f0fe;color:#1a56db;">Away</span>
+                            </div>
+                            <div class="mock-row">
+                                <div class="mock-dot" style="background:#E57200"></div>
+                                <div class="mock-info">
+                                    <div class="mock-main">Wahoos vs Cavaliers</div>
+                                    <div class="mock-sub">Sat May 1 · 5:00 PM · Memorial Gym</div>
+                                </div>
+                                <span class="mock-badge" style="background:#fff8e1;color:#b45309;">Home</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lp-cap">
+                        <div class="lp-phrase">Know Your Schedule</div>
+                        <div class="lp-desc">Your games, your calendar, all in one place</div>
+                    </div>
+                </div>
+
+                <!-- Slide 2: Teams -->
+                <div class="lp-slide">
+                    <div class="lp-img">
+                        <div class="mock mock-teams">
+                            <div class="mock-hdr">Basketball League</div>
+                            <div class="mock-row">
+                                <div class="mock-av" style="background:#E57200;color:#fff">W</div>
+                                <div class="mock-info">
+                                    <div class="mock-main">Wahoos</div>
+                                    <div class="mock-sub">4 members</div>
+                                </div>
+                                <span class="mock-badge" style="background:#dcfce7;color:#166534;">Public</span>
+                            </div>
+                            <div class="mock-row">
+                                <div class="mock-av" style="background:#232D4B;color:#fff">C</div>
+                                <div class="mock-info">
+                                    <div class="mock-main">Cav Men</div>
+                                    <div class="mock-sub">3 members</div>
+                                </div>
+                                <span class="mock-badge" style="background:#dcfce7;color:#166534;">Public</span>
+                            </div>
+                            <div class="mock-row">
+                                <div class="mock-av" style="background:#888;color:#fff">B</div>
+                                <div class="mock-info">
+                                    <div class="mock-main">Blue Team</div>
+                                    <div class="mock-sub">2 members</div>
+                                </div>
+                                <span class="mock-badge" style="background:#f0f0f0;color:#666;">Private</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lp-cap">
+                        <div class="lp-phrase">Build Your Squad</div>
+                        <div class="lp-desc">Create teams and compete in your favorite leagues</div>
+                    </div>
+                </div>
+
+                <!-- Slide 3: Chat -->
+                <div class="lp-slide">
+                    <div class="lp-img">
+                        <div class="mock mock-chat" style="gap:0.7rem;">
+                            <div class="mock-hdr" style="color:#166534;">Wahoos · Team Chat</div>
+                            <div class="mock-msg">
+                                <div class="mock-av" style="background:#E57200;color:#fff">T</div>
+                                <div class="mock-bubble">everyone ready for tonight?</div>
+                            </div>
+                            <div class="mock-msg me">
+                                <div class="mock-av" style="background:#232D4B;color:#fff">J</div>
+                                <div class="mock-bubble">Yeah let's go!!!!!!!!</div>
+                            </div>
+                            <div class="mock-msg">
+                                <div class="mock-av" style="background:#888;color:#fff">A</div>
+                                <div class="mock-bubble">i'll be there in like 10 mins to warm up</div>
+                            </div>
+                            <div class="mock-msg me">
+                                <div class="mock-av" style="background:#232D4B;color:#fff">J</div>
+                                <div class="mock-bubble">Same, see you there man</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lp-cap">
+                        <div class="lp-phrase">Stay Connected</div>
+                        <div class="lp-desc">Team chat keeps everyone on the same page</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </div>
+
+    <div class="lp-dots" id="lpDots">
+        <button class="lp-dot active" onclick="lpGo(0,true)"></button>
+        <button class="lp-dot" onclick="lpGo(1,true)"></button>
+        <button class="lp-dot" onclick="lpGo(2,true)"></button>
+    </div>
+</div>
+
+<script>
+(function(){
+    var cur=0, total=3, timer=null, dur=4500;
+    var track=document.getElementById('lpTrack');
+    var fill=document.getElementById('lpFill');
+    var dots=document.getElementById('lpDots').querySelectorAll('.lp-dot');
+
+    function show(n){
+        cur=n;
+        track.style.transform='translateX(-'+(cur*100)+'%)';
+        dots.forEach(function(d,i){ d.classList.toggle('active',i===cur); });
+        fill.style.transition='none'; fill.style.width='0%';
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){
+            fill.style.transition='width '+dur+'ms linear';
+            fill.style.width='100%';
+        }); });
+    }
+
+    function startTimer(){ clearInterval(timer); timer=setInterval(function(){ show((cur+1)%total); }, dur); }
+
+    window.lpGo=function(n,user){
+        show(n);
+        if(user){
+            clearInterval(timer);
+            fill.style.transition='none'; fill.style.width='0%';
+            setTimeout(function(){ show(cur); startTimer(); }, 6000);
+        }
+    };
+
+    show(0); startTimer();
+})();
+</script>
 {% endif %}
 </main>
 
