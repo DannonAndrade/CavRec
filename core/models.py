@@ -84,6 +84,7 @@ class League(models.Model):
 class Team(models.Model):
     league = models.ForeignKey(League, on_delete=models.CASCADE, related_name="teams")
     name = models.CharField(max_length=200)
+    is_private = models.BooleanField(default=False)
 
     class Meta:
         unique_together = [["league", "name"]]
@@ -118,6 +119,28 @@ class TeamMembership(models.Model):
 
     def __str__(self):
         return f"{self.user} @ {self.team}"
+
+
+class TeamJoinRequest(models.Model):
+    STATUS_CHOICES = [
+        ("pending", "Pending"),
+        ("approved", "Approved"),
+        ("denied", "Denied"),
+    ]
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="join_requests",
+    )
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="join_requests")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    requested_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [["user", "team"]]
+
+    def __str__(self):
+        return f"{self.user} → {self.team} ({self.status})"
 
 
 class Game(models.Model):

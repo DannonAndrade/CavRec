@@ -55,9 +55,12 @@ class ChangeUserRoleForm(forms.Form):
 class TeamForm(forms.ModelForm):
     class Meta:
         model = Team
-        fields = ["name"]
+        fields = ["name", "is_private"]
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "Team name"}),
+        }
+        labels = {
+            "is_private": "Private team (players must request to join)",
         }
 
 

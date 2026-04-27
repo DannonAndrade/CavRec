@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ league.name }} — CIO Manager</title>
+    <title>{{ league.name }} — CavRec</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -92,11 +92,7 @@
             margin-bottom: 1rem;
         }
 
-        .breadcrumb a {
-            color: #555;
-            text-decoration: none;
-        }
-
+        .breadcrumb a { color: #555; text-decoration: none; }
         .breadcrumb a:hover { text-decoration: underline; }
 
         .page-header { margin-bottom: 1.5rem; }
@@ -108,15 +104,9 @@
             margin-bottom: 0.25rem;
         }
 
-        .page-subtitle {
-            color: #888;
-            font-size: 0.875rem;
-        }
+        .page-subtitle { color: #888; font-size: 0.875rem; }
 
-        .flash {
-            list-style: none;
-            margin-bottom: 1rem;
-        }
+        .flash { list-style: none; margin-bottom: 1rem; }
 
         .flash li {
             padding: 0.6rem 0.85rem;
@@ -126,7 +116,7 @@
         }
 
         .flash .success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
-        .flash .info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+        .flash .info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
 
         table {
             width: 100%;
@@ -172,6 +162,20 @@
 
         button.join:hover { background: #333; }
 
+        button.request {
+            background: #fff;
+            color: #111;
+            border: 1px solid #aaa;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s;
+        }
+
+        button.request:hover { background: #f5f5f5; }
+
         .empty {
             text-align: center;
             padding: 3rem 1rem;
@@ -197,9 +201,7 @@
             cursor: pointer;
         }
 
-        .btn:hover {
-            background: #f7f7f7;
-        }
+        .btn:hover { background: #f7f7f7; }
 
         a.team-name-link {
             color: #111;
@@ -207,8 +209,20 @@
             font-weight: 600;
         }
 
-        a.team-name-link:hover {
-            text-decoration: underline;
+        a.team-name-link:hover { text-decoration: underline; }
+
+        .badge-private {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            background: #f5f0ff;
+            color: #6b21a8;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-left: 0.4rem;
+            vertical-align: middle;
         }
 
         @media (max-width: 600px) {
@@ -220,7 +234,7 @@
 <body>
 
     <nav class="topbar">
-        <a class="topbar-brand" href="/">CIO Manager</a>
+        <a class="topbar-brand" href="/">CavRec</a>
         <div class="topbar-links">
             <a href="{% url 'my_schedule' %}">Schedule</a>
             <a href="{% url 'league_list' %}" class="active">Leagues</a>
@@ -276,6 +290,9 @@
                     <tr>
                         <td>
                             <a class="team-name-link" href="{% url 'team_detail' row.team.id %}">{{ row.team.name }}</a>
+                            {% if row.team.is_private %}
+                                <span class="badge-private">Private</span>
+                            {% endif %}
                         </td>
                         <td class="muted">{{ row.member_count }}</td>
                         {% if is_officer %}
@@ -286,11 +303,17 @@
                                 <button type="submit" class="btn">Delete</button>
                             </form>
                         </td>
-                        {% endif %}
-                        {% if not is_officer %}
+                        {% else %}
                             <td style="text-align:right;">
                                 {% if row.is_member %}
                                     <span class="muted">Joined</span>
+                                {% elif row.has_pending_request %}
+                                    <span class="muted">Requested</span>
+                                {% elif row.team.is_private %}
+                                    <form method="post" action="{% url 'team_join' row.team.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="request">Request to Join</button>
+                                    </form>
                                 {% else %}
                                     <form method="post" action="{% url 'team_join' row.team.id %}" style="display:inline;">
                                         {% csrf_token %}

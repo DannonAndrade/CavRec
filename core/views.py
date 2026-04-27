@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm
 from .models import UploadedFile, UserProfile
 
-from .models import Conversation, Message, Game, TeamMembership, League, Team
+from .models import Conversation, Message, Game, TeamMembership, League, Team, TeamJoinRequest
 from .forms import MessageForm, StartConversationForm
 
 User = get_user_model()
@@ -135,11 +135,21 @@ def league_teams(request, league_id):
         user=request.user, league=league
     ).first()
     user_team_id_in_league = membership.team_id if membership else None
+
+    pending_request_team_ids = set()
+    if not is_officer(request.user):
+        pending_request_team_ids = set(
+            TeamJoinRequest.objects.filter(
+                user=request.user, team__league=league, status="pending"
+            ).values_list("team_id", flat=True)
+        )
+
     team_rows = [
         {
             "team": t,
             "member_count": t.member_count,
             "is_member": t.id == user_team_id_in_league,
+            "has_pending_request": t.id in pending_request_team_ids,
         }
         for t in teams
     ]
@@ -175,6 +185,18 @@ def team_detail(request, team_id):
         .select_related("home_team", "away_team", "home_team__league")
         .order_by("start_at")[:20]
     )
+    pending_requests = []
+    if is_officer(request.user):
+        pending_requests = list(
+            TeamJoinRequest.objects.filter(team=team, status="pending")
+            .select_related("user")
+            .order_by("requested_at")
+        )
+    user_join_request = None
+    if not is_officer(request.user) and not is_member:
+        user_join_request = TeamJoinRequest.objects.filter(
+            user=request.user, team=team
+        ).first()
     return render(
         request,
         "leagues/team_detail.html",
@@ -184,6 +206,8 @@ def team_detail(request, team_id):
             "is_officer": is_officer(request.user),
             "is_member": is_member,
             "upcoming_games": upcoming_games,
+            "pending_requests": pending_requests,
+            "user_join_request": user_join_request,
         },
     )
 
@@ -192,13 +216,32 @@ def team_detail(request, team_id):
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 @require_POST
 def team_join(request, team_id):
-    """Put the user on this team in its league (one team per league; switching replaces)."""
+    """Join an open team directly, or submit a join request for a private team."""
     if is_officer(request.user):
         messages.info(request, "Officers manage teams and cannot join teams.")
         team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
         return redirect("league_teams", league_id=team.league_id)
 
     team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+
+    if team.is_private:
+        if TeamMembership.objects.filter(user=request.user, team=team).exists():
+            messages.info(request, f'You are already on "{team.name}".')
+            return redirect("team_detail", team_id=team.id)
+        req, created = TeamJoinRequest.objects.get_or_create(
+            user=request.user, team=team,
+            defaults={"status": "pending"},
+        )
+        if not created and req.status == "pending":
+            messages.info(request, f'You already have a pending request for "{team.name}".')
+        elif not created and req.status == "denied":
+            req.status = "pending"
+            req.save()
+            messages.success(request, f'Your request to join "{team.name}" has been resubmitted.')
+        else:
+            messages.success(request, f'Your request to join "{team.name}" has been submitted.')
+        return redirect("team_detail", team_id=team.id)
+
     with transaction.atomic():
         obj, created = TeamMembership.objects.update_or_create(
             user=request.user,
@@ -464,3 +507,27 @@ def change_user_role(request, user_id):
         'profile': profile,
         'user': profile.user,
     })
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+@require_POST
+def team_request_action(request, request_id):
+    """Officer approves or denies a pending join request."""
+    join_req = get_object_or_404(TeamJoinRequest, pk=request_id)
+    action = request.POST.get("action")
+    if action == "approve":
+        with transaction.atomic():
+            join_req.status = "approved"
+            join_req.save()
+            TeamMembership.objects.update_or_create(
+                user=join_req.user,
+                league=join_req.team.league,
+                defaults={"team": join_req.team},
+            )
+        messages.success(request, f'Approved {join_req.user.username} for "{join_req.team.name}".')
+    elif action == "deny":
+        join_req.status = "denied"
+        join_req.save()
+        messages.info(request, f'Denied {join_req.user.username} for "{join_req.team.name}".')
+    return redirect("team_detail", team_id=join_req.team_id)

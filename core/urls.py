@@ -13,6 +13,7 @@ urlpatterns = [
     path("teams/<int:team_id>/edit/", views.team_edit, name="team_edit"),
     path("teams/<int:team_id>/delete/", views.team_delete, name="team_delete"),
     path("teams/<int:team_id>/join/", views.team_join, name="team_join"),
+    path("teams/requests/<int:request_id>/action/", views.team_request_action, name="team_request_action"),
     path("apply/", views.apply_page, name="apply"),
     path("dashboard/", views.president_dashboard, name="dashboard"),
     path("schedule/master/", views.master_schedule, name="master_schedule"),

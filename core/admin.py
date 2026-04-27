@@ -6,6 +6,7 @@ from .models import (
     League,
     Team,
     TeamMembership,
+    TeamJoinRequest,
     Game,
 )
 
@@ -22,9 +23,16 @@ class LeagueAdmin(admin.ModelAdmin):
 
 @admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
-    list_display = ["id", "name", "league"]
-    list_filter = ["league"]
+    list_display = ["id", "name", "league", "is_private"]
+    list_filter = ["league", "is_private"]
     inlines = [TeamMembershipInline]
+
+
+@admin.register(TeamJoinRequest)
+class TeamJoinRequestAdmin(admin.ModelAdmin):
+    list_display = ["id", "user", "team", "status", "requested_at"]
+    list_filter = ["status", "team__league"]
+    search_fields = ["user__username"]
 
 
 @admin.register(Game)

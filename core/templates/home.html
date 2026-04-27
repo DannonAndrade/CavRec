@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIO Manager</title>
+    <title>CavRec</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -191,7 +191,7 @@
 
     {% if user.is_authenticated %}
     <nav class="topbar">
-        <a class="topbar-brand" href="/">CIO Manager</a>
+        <a class="topbar-brand" href="/">CavRec</a>
         {% if not is_admin %}
         <div class="topbar-links">
             <a href="{% url 'my_schedule' %}">Schedule</a>
@@ -321,7 +321,7 @@
 
         {% else %}
             <div class="login-container">
-                <h2>CIO Manager</h2>
+                <h2>CavRec</h2>
                 <p>Sign in to manage your teams, schedules, and organization.</p>
                 <a class="btn-login" href="/accounts/login/">Sign in</a>
             </div>

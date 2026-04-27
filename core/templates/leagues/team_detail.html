@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ team.name }} — CIO Manager</title>
+    <title>{{ team.name }} — CavRec</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -86,20 +86,11 @@
             padding: 2.5rem 1.5rem 5rem;
         }
 
-        .back {
-            margin: 0 0 0.75rem;
-            font-size: 0.88rem;
-        }
-
+        .back { margin: 0 0 0.75rem; font-size: 0.88rem; }
         .back a { color: #555; text-decoration: none; }
         .back a:hover { text-decoration: underline; color: #111; }
 
-        .breadcrumb {
-            font-size: 0.8rem;
-            color: #888;
-            margin-bottom: 1rem;
-        }
-
+        .breadcrumb { font-size: 0.8rem; color: #888; margin-bottom: 1rem; }
         .breadcrumb a { color: #555; text-decoration: none; }
         .breadcrumb a:hover { text-decoration: underline; }
 
@@ -115,6 +106,18 @@
         .page-subtitle { color: #888; font-size: 0.875rem; }
         .page-subtitle a { color: #555; text-decoration: none; }
         .page-subtitle a:hover { text-decoration: underline; }
+
+        .flash { list-style: none; margin-bottom: 1rem; }
+
+        .flash li {
+            padding: 0.6rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .flash .success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .flash .info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
 
         .actions-row {
             display: flex;
@@ -138,13 +141,14 @@
 
         .btn:hover { background: #f7f7f7; }
 
-        .btn-primary {
-            background: #111;
-            color: #fff;
-            border-color: #111;
-        }
-
+        .btn-primary { background: #111; color: #fff; border-color: #111; }
         .btn-primary:hover { background: #333; }
+
+        .btn-approve { background: #111; color: #fff; border-color: #111; }
+        .btn-approve:hover { background: #333; }
+
+        .btn-deny { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+        .btn-deny:hover { background: #fff5f5; }
 
         button.join {
             background: #111;
@@ -158,6 +162,19 @@
         }
 
         button.join:hover { background: #333; }
+
+        button.request {
+            background: #fff;
+            color: #111;
+            border: 1px solid #aaa;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        button.request:hover { background: #f5f5f5; }
 
         .section-label {
             font-size: 0.75rem;
@@ -208,6 +225,20 @@
             margin-bottom: 2rem;
         }
 
+        .badge-private {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+            background: #f5f0ff;
+            color: #6b21a8;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
         .tag {
             display: inline-block;
             font-size: 0.7rem;
@@ -253,7 +284,7 @@
 <body>
 
     <nav class="topbar">
-        <a class="topbar-brand" href="/">CIO Manager</a>
+        <a class="topbar-brand" href="/">CavRec</a>
         <div class="topbar-links">
             <a href="{% url 'my_schedule' %}">Schedule</a>
             <a href="{% url 'league_list' %}" class="active">Leagues</a>
@@ -276,18 +307,44 @@
         </div>
 
         <div class="page-header">
-            <h1 class="page-title">{{ team.name }}</h1>
+            <h1 class="page-title">
+                {{ team.name }}
+                {% if team.is_private %}<span class="badge-private">Private</span>{% endif %}
+            </h1>
             <p class="page-subtitle">
                 <a href="{% url 'league_teams' team.league_id %}">{{ team.league.name }}</a>
                 &middot; {{ memberships|length }} player{{ memberships|length|pluralize }}
             </p>
         </div>
 
+        {% if messages %}
+            <ul class="flash">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         <div class="actions-row">
             {% if is_officer %}
                 <a class="btn" href="{% url 'team_edit' team.id %}">Edit team</a>
             {% elif is_member %}
                 <span class="muted">You are on this team</span>
+            {% elif user_join_request %}
+                {% if user_join_request.status == "pending" %}
+                    <span class="muted">Request pending approval</span>
+                {% elif user_join_request.status == "denied" %}
+                    <span class="muted" style="color:#b91c1c;">Request denied —</span>
+                    <form method="post" action="{% url 'team_join' team.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="request">Request again</button>
+                    </form>
+                {% endif %}
+            {% elif team.is_private %}
+                <form method="post" action="{% url 'team_join' team.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="request">Request to Join</button>
+                </form>
             {% else %}
                 <form method="post" action="{% url 'team_join' team.id %}" style="display:inline;">
                     {% csrf_token %}
@@ -295,6 +352,37 @@
                 </form>
             {% endif %}
         </div>
+
+        {% if is_officer and pending_requests %}
+        <div class="section-label">Join Requests ({{ pending_requests|length }})</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Requested</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in pending_requests %}
+                <tr>
+                    <td><strong>{{ req.user.username }}</strong></td>
+                    <td class="muted">{{ req.requested_at|date:"M j, Y" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'team_request_action' req.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="approve" class="btn btn-approve">Approve</button>
+                        </form>
+                        <form method="post" action="{% url 'team_request_action' req.id %}" style="display:inline; margin-left:0.35rem;">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="deny" class="btn btn-deny">Deny</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
 
         <div class="section-label">Roster</div>
         {% if memberships %}
@@ -340,7 +428,7 @@
                     <div class="game-detail">{{ g.location }}</div>
                 </div>
             </div>
-        {% endfor %}
+            {% endfor %}
         {% else %}
         <p class="empty" style="margin-top:0;">No scheduled games for this team.</p>
         {% endif %}
