@@ -65,6 +65,69 @@ def home(request):
         profile = getattr(request.user, 'profile', None)
         context['is_officer'] = profile and profile.role == 'officer'
         context['is_admin'] = profile and profile.role == 'admin'
+
+        if profile and profile.role != 'admin':
+            now = timezone.now()
+            leagues = League.objects.annotate(team_count=Count("teams", distinct=True)).order_by("name")
+            context['leagues'] = leagues
+
+            if context['is_officer']:
+                upcoming = (
+                    Game.objects.filter(start_at__gte=now, status="scheduled")
+                    .select_related("home_team", "away_team", "home_team__league")
+                    .order_by("start_at")[:5]
+                )
+                context['upcoming_game_rows'] = [
+                    {"game": g, "my_team": None, "opponent": None, "is_home": None} for g in upcoming
+                ]
+            else:
+                team_ids = list(
+                    TeamMembership.objects.filter(user=request.user).values_list("team_id", flat=True)
+                )
+                team_id_set = set(team_ids)
+                context['has_team'] = bool(team_ids)
+
+                context['my_memberships'] = list(
+                    TeamMembership.objects.filter(user=request.user)
+                    .select_related("team", "team__league")
+                    .order_by("team__league__name", "team__name")
+                )
+
+                if team_ids:
+                    upcoming = (
+                        Game.objects.filter(start_at__gte=now, status="scheduled")
+                        .filter(Q(home_team_id__in=team_id_set) | Q(away_team_id__in=team_id_set))
+                        .select_related("home_team", "away_team", "home_team__league")
+                        .order_by("start_at")[:5]
+                    )
+                    rows = []
+                    for g in upcoming:
+                        is_home = g.home_team_id in team_id_set
+                        rows.append({
+                            "game": g,
+                            "my_team": g.home_team if is_home else g.away_team,
+                            "opponent": g.away_team if is_home else g.home_team,
+                            "is_home": is_home,
+                        })
+                    context['upcoming_game_rows'] = rows
+
+                    recent = (
+                        Game.objects.filter(status="final")
+                        .filter(Q(home_team_id__in=team_id_set) | Q(away_team_id__in=team_id_set))
+                        .select_related("home_team", "away_team")
+                        .order_by("-start_at")
+                        .first()
+                    )
+                    if recent:
+                        is_home = recent.home_team_id in team_id_set
+                        context['recent_game'] = recent
+                        context['recent_my_team'] = recent.home_team if is_home else recent.away_team
+                        context['recent_opponent'] = recent.away_team if is_home else recent.home_team
+                        context['recent_my_score'] = recent.home_score if is_home else recent.away_score
+                        context['recent_opp_score'] = recent.away_score if is_home else recent.home_score
+                else:
+                    context['upcoming_game_rows'] = []
+
     return render(request, 'home.html', context)
 
 

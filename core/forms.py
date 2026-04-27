@@ -53,22 +53,42 @@ class ChangeUserRoleForm(forms.Form):
 
 
 class TeamForm(forms.ModelForm):
+    is_public = forms.BooleanField(
+        required=False,
+        label="Public team — anyone can join directly without approval",
+    )
+
     class Meta:
         model = Team
-        fields = ["name", "is_private"]
+        fields = ["name"]
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "Team name"}),
         }
-        labels = {
-            "is_private": "Private team (players must request to join)",
-        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["is_public"].initial = not self.instance.is_private
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.is_private = not self.cleaned_data.get("is_public", False)
+        if commit:
+            instance.save()
+        return instance
 
 
 class GameForm(forms.ModelForm):
     class Meta:
         model = Game
-        fields = ["home_team", "away_team", "start_at", "location", "status"]
+        fields = ["home_team", "away_team", "start_at", "location", "status", "home_score", "away_score"]
         widgets = {
             "start_at": forms.DateTimeInput(attrs={"type": "datetime-local"}),
             "location": forms.TextInput(attrs={"placeholder": "Gym or court location"}),
+            "home_score": forms.NumberInput(attrs={"placeholder": "—", "min": "0"}),
+            "away_score": forms.NumberInput(attrs={"placeholder": "—", "min": "0"}),
+        }
+        labels = {
+            "home_score": "Home score",
+            "away_score": "Away score",
         }

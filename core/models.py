@@ -84,7 +84,7 @@ class League(models.Model):
 class Team(models.Model):
     league = models.ForeignKey(League, on_delete=models.CASCADE, related_name="teams")
     name = models.CharField(max_length=200)
-    is_private = models.BooleanField(default=False)
+    is_private = models.BooleanField(default=True)
 
     class Meta:
         unique_together = [["league", "name"]]
@@ -152,6 +152,8 @@ class Game(models.Model):
     )
     start_at = models.DateTimeField()
     location = models.CharField(max_length=300)
+    home_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    away_score = models.PositiveSmallIntegerField(null=True, blank=True)
     status = models.CharField(
         max_length=20,
         choices=[

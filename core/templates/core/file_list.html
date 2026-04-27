@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -27,11 +27,12 @@
         }
 
         .topbar-brand {
-            font-weight: 700;
+            font-weight: 800;
             font-size: 1.05rem;
             color: #111;
             text-decoration: none;
             margin-right: 2.5rem;
+            letter-spacing: -0.02em;
         }
 
         .topbar-links {
@@ -188,7 +189,7 @@
 <body>
 
     <nav class="topbar">
-        <a class="topbar-brand" href="/">CavRec</a>
+        <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
             <a href="{% url 'my_schedule' %}">Schedule</a>
             <a href="{% url 'league_list' %}">Leagues</a>
@@ -233,3 +234,4 @@
 
 </body>
 </html>
+
