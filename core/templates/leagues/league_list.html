@@ -108,19 +108,26 @@
             overflow: hidden;
         }
 
-        .league-list li { border-bottom: 1px solid #f0f0f0; }
+        .league-list li { border-bottom: 1px solid #f0f0f0; list-style: none; }
         .league-list li:last-child { border-bottom: none; }
 
-        .league-list a {
+        .league-row {
             display: flex;
             align-items: center;
             padding: 0.85rem 1rem;
-            text-decoration: none;
-            color: #111;
             transition: background 0.12s;
         }
 
-        .league-list a:hover { background: #fafafa; }
+        .league-row:hover { background: #fafafa; }
+
+        .league-row-link {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            text-decoration: none;
+            color: #111;
+            min-width: 0;
+        }
 
         .league-name {
             font-size: 0.9rem;
@@ -145,6 +152,27 @@
             color: #888;
             font-size: 0.9rem;
         }
+
+        .page-actions { margin-top: 1rem; }
+        .btn-new {
+            display: inline-block;
+            background: #111;
+            color: #fff;
+            border-radius: 7px;
+            padding: 0.45rem 1rem;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .btn-new:hover { background: #333; }
+
+        .league-edit-link {
+            margin-left: 0.75rem;
+            font-size: 0.75rem;
+            color: #aaa;
+            text-decoration: none;
+        }
+        .league-edit-link:hover { color: #555; }
 
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
@@ -173,20 +201,31 @@
             <p class="page-subtitle">Pick a league to see teams and join one</p>
         </div>
 
+        {% if is_officer %}
+        <div class="page-actions">
+            <a class="btn-new" href="{% url 'league_create' %}">+ New league</a>
+        </div>
+        {% endif %}
+
         {% if leagues %}
-            <ul class="league-list">
+            <ul class="league-list" style="margin-top:1.25rem;">
                 {% for league in leagues %}
                 <li>
-                    <a href="{% url 'league_teams' league.id %}">
-                        <span class="league-name">{{ league.name }}</span>
-                        <span class="league-count">{{ league.team_count }} team{{ league.team_count|pluralize }}</span>
-                        <span class="league-arrow">&rsaquo;</span>
-                    </a>
+                    <div class="league-row">
+                        <a class="league-row-link" href="{% url 'league_teams' league.id %}">
+                            <span class="league-name">{{ league.name }}</span>
+                            <span class="league-count">{{ league.team_count }} team{{ league.team_count|pluralize }}</span>
+                            <span class="league-arrow">&rsaquo;</span>
+                        </a>
+                        {% if is_officer %}
+                            <a class="league-edit-link" href="{% url 'league_edit' league.id %}">Edit</a>
+                        {% endif %}
+                    </div>
                 </li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p class="empty">No leagues available yet.</p>
+            <p class="empty">No leagues yet.{% if is_officer %} Create one above.{% endif %}</p>
         {% endif %}
     </main>
 

@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from .models import UploadedFile, UserProfile, Team, Game
+from .models import UploadedFile, UserProfile, Team, Game, League
 
 from .models import Message
 
@@ -93,6 +93,16 @@ class TeamForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
+
+class LeagueForm(forms.ModelForm):
+    class Meta:
+        model = League
+        fields = ["name", "description"]
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "League name"}),
+            "description": forms.Textarea(attrs={"placeholder": "Optional description", "rows": 3}),
+        }
 
 
 class GameForm(forms.ModelForm):

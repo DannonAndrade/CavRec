@@ -8,7 +8,7 @@ from django.db.models import Q, Count
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm, ProfileInfoForm
+from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm, ProfileInfoForm, LeagueForm
 from .models import UploadedFile, UserProfile
 
 from .models import Conversation, Message, Game, TeamMembership, League, Team, TeamJoinRequest
@@ -181,7 +181,10 @@ def my_schedule(request):
 def league_list(request):
     """Browse all leagues; each links to its team list."""
     leagues = League.objects.annotate(team_count=Count("teams", distinct=True)).order_by("name")
-    return render(request, "leagues/league_list.html", {"leagues": leagues})
+    return render(request, "leagues/league_list.html", {
+        "leagues": leagues,
+        "is_officer": is_officer(request.user),
+    })
 
 
 @login_required
@@ -329,6 +332,42 @@ def team_join(request, team_id):
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def apply_page(request):
     return render(request, "apply.html")
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def league_create(request):
+    if request.method == "POST":
+        form = LeagueForm(request.POST)
+        if form.is_valid():
+            league = form.save()
+            return redirect("league_teams", league_id=league.id)
+    else:
+        form = LeagueForm()
+    return render(request, "leagues/league_form.html", {"form": form, "mode": "create"})
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def league_edit(request, league_id):
+    league = get_object_or_404(League, pk=league_id)
+    if request.method == "POST":
+        form = LeagueForm(request.POST, instance=league)
+        if form.is_valid():
+            form.save()
+            return redirect("league_teams", league_id=league.id)
+    else:
+        form = LeagueForm(instance=league)
+    return render(request, "leagues/league_form.html", {"form": form, "league": league, "mode": "edit"})
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+@require_POST
+def league_delete(request, league_id):
+    league = get_object_or_404(League, pk=league_id)
+    league.delete()
+    return redirect("league_list")
 
 
 @login_required
