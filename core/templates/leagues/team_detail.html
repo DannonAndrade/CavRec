@@ -443,7 +443,7 @@
             {% else %}
                 <form method="post" action="{% url 'team_join' team.id %}" style="display:inline;">
                     {% csrf_token %}
-                    <button type="submit" class="join">Join this team</button>
+                    <button type="submit" class="join"{% if warn_disband %} data-disband{% endif %}>Join this team</button>
                 </form>
             {% endif %}
         </div>
@@ -544,6 +544,18 @@
         {% endif %}
     </main>
 
+{% if warn_disband %}
+<script>
+(function() {
+    var msg = "Joining this team will disband \"{{ current_team_name|escapejs }}\" since you are the only member. Continue?";
+    document.querySelectorAll('button.join[data-disband]').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            if (!confirm(msg)) e.preventDefault();
+        });
+    });
+})();
+</script>
+{% endif %}
 </body>
 </html>
 

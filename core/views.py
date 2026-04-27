@@ -229,10 +229,24 @@ def league_teams(request, league_id):
         }
         for t in teams
     ]
+
+    warn_disband = False
+    current_team_name = ""
+    if membership and not is_officer(request.user):
+        if TeamMembership.objects.filter(team=membership.team).count() == 1:
+            warn_disband = True
+            current_team_name = membership.team.name
+
     return render(
         request,
         "leagues/league_teams.html",
-        {"league": league, "team_rows": team_rows, "is_officer": is_officer(request.user)},
+        {
+            "league": league,
+            "team_rows": team_rows,
+            "is_officer": is_officer(request.user),
+            "warn_disband": warn_disband,
+            "current_team_name": current_team_name,
+        },
     )
 
 
@@ -276,6 +290,16 @@ def team_detail(request, team_id):
             user=request.user, team=team
         ).first()
     team_conv = Conversation.objects.filter(team=team).first()
+    warn_disband = False
+    current_team_name = ""
+    if not is_member and not is_officer(request.user):
+        existing_mem = TeamMembership.objects.filter(
+            user=request.user, league=team.league
+        ).select_related("team").first()
+        if existing_mem and existing_mem.team_id != team.id:
+            if TeamMembership.objects.filter(team=existing_mem.team).count() == 1:
+                warn_disband = True
+                current_team_name = existing_mem.team.name
     return render(
         request,
         "leagues/team_detail.html",
@@ -290,6 +314,8 @@ def team_detail(request, team_id):
             "pending_requests": pending_requests,
             "user_join_request": user_join_request,
             "team_conv": team_conv,
+            "warn_disband": warn_disband,
+            "current_team_name": current_team_name,
         },
     )
 
@@ -325,15 +351,25 @@ def team_join(request, team_id):
         return redirect("team_detail", team_id=team.id)
 
     with transaction.atomic():
+        existing = TeamMembership.objects.filter(
+            user=request.user, league=team.league
+        ).select_related("team").first()
+        prev_team_id = existing.team_id if existing else None
+        old_team = existing.team if (existing and existing.team_id != team.id) else None
+
         obj, created = TeamMembership.objects.update_or_create(
             user=request.user,
             league=team.league,
-            defaults={"team": team},
+            defaults={"team": team, "is_captain": False},
         )
         if not TeamMembership.objects.filter(team=team, is_captain=True).exists():
             obj.is_captain = True
             obj.save()
-    if not created and obj.team_id == team.id:
+
+        if old_team and not TeamMembership.objects.filter(team=old_team).exists():
+            old_team.delete()
+
+    if not created and prev_team_id == team.id:
         messages.info(request, f'You are already on "{team.name}".')
     elif not created:
         messages.success(
@@ -398,11 +434,18 @@ def team_create(request, league_id):
             team.league = league
             team.save()
             if not is_officer(request.user):
-                TeamMembership.objects.update_or_create(
-                    user=request.user,
-                    league=league,
-                    defaults={"team": team, "is_captain": True},
-                )
+                with transaction.atomic():
+                    old_mem = TeamMembership.objects.filter(
+                        user=request.user, league=league
+                    ).select_related("team").first()
+                    old_team = old_mem.team if old_mem else None
+                    TeamMembership.objects.update_or_create(
+                        user=request.user,
+                        league=league,
+                        defaults={"team": team, "is_captain": True},
+                    )
+                    if old_team and not TeamMembership.objects.filter(team=old_team).exists():
+                        old_team.delete()
                 return redirect("team_detail", team_id=team.id)
             return redirect("league_teams", league_id=league.id)
     else:
@@ -680,14 +723,20 @@ def team_request_action(request, request_id):
         with transaction.atomic():
             join_req.status = "approved"
             join_req.save()
+            old_mem = TeamMembership.objects.filter(
+                user=join_req.user, league=join_req.team.league
+            ).select_related("team").first()
+            old_team = old_mem.team if (old_mem and old_mem.team_id != join_req.team_id) else None
             new_mem, _ = TeamMembership.objects.update_or_create(
                 user=join_req.user,
                 league=join_req.team.league,
-                defaults={"team": join_req.team},
+                defaults={"team": join_req.team, "is_captain": False},
             )
             if not TeamMembership.objects.filter(team=join_req.team, is_captain=True).exists():
                 new_mem.is_captain = True
                 new_mem.save()
+            if old_team and not TeamMembership.objects.filter(team=old_team).exists():
+                old_team.delete()
         messages.success(request, f'Approved {join_req.user.username} for "{join_req.team.name}".')
     elif action == "deny":
         join_req.status = "denied"
