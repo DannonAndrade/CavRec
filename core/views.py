@@ -1,3 +1,4 @@
+import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
@@ -526,7 +527,8 @@ def game_create(request):
                 return redirect("game_manage")
     else:
         form = GameForm()
-    return render(request, "games/game_form.html", {"form": form, "mode": "create"})
+    team_leagues = json.dumps({str(t["id"]): t["league_id"] for t in Team.objects.values("id", "league_id")})
+    return render(request, "games/game_form.html", {"form": form, "mode": "create", "team_leagues": team_leagues})
 
 
 @login_required
@@ -546,10 +548,11 @@ def game_edit(request, game_id):
                 return redirect("game_manage")
     else:
         form = GameForm(instance=game)
+    team_leagues = json.dumps({str(t["id"]): t["league_id"] for t in Team.objects.values("id", "league_id")})
     return render(
         request,
         "games/game_form.html",
-        {"form": form, "game": game, "mode": "edit"},
+        {"form": form, "game": game, "mode": "edit", "team_leagues": team_leagues},
     )
 
 

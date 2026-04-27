@@ -39,6 +39,33 @@
             </div>
         </form>
     </main>
+<script>
+(function() {
+    var teamLeagues = {{ team_leagues|safe }};
+    var homeSelect = document.getElementById('id_home_team');
+    var awaySelect = document.getElementById('id_away_team');
+    var allOptions = Array.from(awaySelect.options);
+
+    function filterAway() {
+        var homeId = homeSelect.value;
+        var current = awaySelect.value;
+        awaySelect.innerHTML = '';
+        allOptions.forEach(function(opt) {
+            if (!opt.value) {
+                awaySelect.appendChild(opt.cloneNode(true));
+            } else if (!homeId) {
+                awaySelect.appendChild(opt.cloneNode(true));
+            } else if (opt.value !== homeId && teamLeagues[opt.value] === teamLeagues[homeId]) {
+                awaySelect.appendChild(opt.cloneNode(true));
+            }
+        });
+        awaySelect.value = current;
+    }
+
+    homeSelect.addEventListener('change', filterAway);
+    if (homeSelect.value) filterAway();
+})();
+</script>
 </body>
 </html>
 
