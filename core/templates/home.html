@@ -138,6 +138,13 @@
         .btn-login { display: inline-block; background: #111; color: #fff; padding: 0.75rem 2.25rem; border-radius: 8px; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
         .btn-login:hover { background: #333; }
 
+        /* Flash messages */
+        .flash { list-style: none; margin-bottom: 1.25rem; }
+        .flash li { padding: 0.6rem 0.85rem; border-radius: 7px; font-size: 0.85rem; margin-bottom: 0.4rem; }
+        .flash .success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .flash .error   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .flash .info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
             .topbar-links a { padding: 0.4rem 0.5rem; font-size: 0.8rem; }
@@ -167,6 +174,13 @@
 {% endif %}
 
 <main>
+{% if messages %}
+<ul class="flash">
+    {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
 {% if user.is_authenticated %}
 
     {% if is_admin %}
