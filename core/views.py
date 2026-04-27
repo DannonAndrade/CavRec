@@ -30,6 +30,16 @@ def is_officer(user):
     return hasattr(user, "profile") and user.profile.role == "officer"
 
 
+def is_team_captain(user, team):
+    """Return True if the user is the captain of the given team."""
+    return TeamMembership.objects.filter(user=user, team=team, is_captain=True).exists()
+
+
+def can_manage_team(user, team):
+    """Return True if the user is an officer or the team captain."""
+    return is_officer(user) or is_team_captain(user, team)
+
+
 @login_required
 @user_passes_test(is_officer, login_url='/')
 def upload_file(request):
@@ -236,11 +246,13 @@ def team_detail(request, team_id):
     memberships = (
         TeamMembership.objects.filter(team=team)
         .select_related("user", "user__profile")
-        .order_by("joined_at")
+        .order_by("-is_captain", "joined_at")
     )
     is_member = TeamMembership.objects.filter(
         user=request.user, team=team
     ).exists()
+    _is_captain = is_team_captain(request.user, team)
+    _can_manage = is_officer(request.user) or _is_captain
     now = timezone.now()
     upcoming_games = (
         Game.objects.filter(
@@ -252,7 +264,7 @@ def team_detail(request, team_id):
         .order_by("start_at")[:20]
     )
     pending_requests = []
-    if is_officer(request.user):
+    if _can_manage:
         pending_requests = list(
             TeamJoinRequest.objects.filter(team=team, status="pending")
             .select_related("user")
@@ -272,6 +284,8 @@ def team_detail(request, team_id):
             "memberships": memberships,
             "is_officer": is_officer(request.user),
             "is_member": is_member,
+            "is_captain": _is_captain,
+            "can_manage": _can_manage,
             "upcoming_games": upcoming_games,
             "pending_requests": pending_requests,
             "user_join_request": user_join_request,
@@ -316,6 +330,9 @@ def team_join(request, team_id):
             league=team.league,
             defaults={"team": team},
         )
+        if not TeamMembership.objects.filter(team=team, is_captain=True).exists():
+            obj.is_captain = True
+            obj.save()
     if not created and obj.team_id == team.id:
         messages.info(request, f'You are already on "{team.name}".')
     elif not created:
@@ -371,7 +388,7 @@ def league_delete(request, league_id):
 
 
 @login_required
-@user_passes_test(is_officer, login_url='/')
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def team_create(request, league_id):
     league = get_object_or_404(League, pk=league_id)
     if request.method == "POST":
@@ -380,6 +397,13 @@ def team_create(request, league_id):
             team = form.save(commit=False)
             team.league = league
             team.save()
+            if not is_officer(request.user):
+                TeamMembership.objects.update_or_create(
+                    user=request.user,
+                    league=league,
+                    defaults={"team": team, "is_captain": True},
+                )
+                return redirect("team_detail", team_id=team.id)
             return redirect("league_teams", league_id=league.id)
     else:
         form = TeamForm()
@@ -391,9 +415,11 @@ def team_create(request, league_id):
 
 
 @login_required
-@user_passes_test(is_officer, login_url='/')
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def team_edit(request, team_id):
     team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+    if not can_manage_team(request.user, team):
+        return redirect("team_detail", team_id=team.id)
     if request.method == "POST":
         form = TeamForm(request.POST, instance=team)
         if form.is_valid():
@@ -409,10 +435,12 @@ def team_edit(request, team_id):
 
 
 @login_required
-@user_passes_test(is_officer, login_url='/')
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 @require_POST
 def team_delete(request, team_id):
     team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+    if not can_manage_team(request.user, team):
+        return redirect("team_detail", team_id=team.id)
     league_id = team.league_id
     team.delete()
     return redirect("league_teams", league_id=league_id)
@@ -577,7 +605,7 @@ def conversation_detail(request, pk):
     members = (
         TeamMembership.objects.filter(team=conversation.team)
         .select_related('user', 'user__profile')
-        .order_by('user__username')
+        .order_by('-is_captain', 'user__username')
     )
 
     return render(request, 'conversation_detail.html', {
@@ -640,24 +668,62 @@ def change_user_role(request, user_id):
 
 
 @login_required
-@user_passes_test(is_officer, login_url='/')
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 @require_POST
 def team_request_action(request, request_id):
-    """Officer approves or denies a pending join request."""
+    """Officer or captain approves or denies a pending join request."""
     join_req = get_object_or_404(TeamJoinRequest, pk=request_id)
+    if not can_manage_team(request.user, join_req.team):
+        return redirect("team_detail", team_id=join_req.team_id)
     action = request.POST.get("action")
     if action == "approve":
         with transaction.atomic():
             join_req.status = "approved"
             join_req.save()
-            TeamMembership.objects.update_or_create(
+            new_mem, _ = TeamMembership.objects.update_or_create(
                 user=join_req.user,
                 league=join_req.team.league,
                 defaults={"team": join_req.team},
             )
+            if not TeamMembership.objects.filter(team=join_req.team, is_captain=True).exists():
+                new_mem.is_captain = True
+                new_mem.save()
         messages.success(request, f'Approved {join_req.user.username} for "{join_req.team.name}".')
     elif action == "deny":
         join_req.status = "denied"
         join_req.save()
         messages.info(request, f'Denied {join_req.user.username} for "{join_req.team.name}".')
     return redirect("team_detail", team_id=join_req.team_id)
+
+
+@login_required
+@require_POST
+def team_kick(request, team_id, user_id):
+    """Officer or captain removes a member from the team."""
+    team = get_object_or_404(Team, pk=team_id)
+    if not can_manage_team(request.user, team):
+        return redirect("team_detail", team_id=team_id)
+    if user_id == request.user.id:
+        messages.info(request, "You can't remove yourself.")
+        return redirect("team_detail", team_id=team_id)
+    membership = get_object_or_404(TeamMembership, team=team, user_id=user_id)
+    kicked_username = membership.user.username
+    membership.delete()
+    messages.success(request, f"Removed {kicked_username} from the team.")
+    return redirect("team_detail", team_id=team_id)
+
+
+@login_required
+@require_POST
+def team_transfer_captain(request, team_id, user_id):
+    """Officer or captain transfers the captain role to another member."""
+    team = get_object_or_404(Team, pk=team_id)
+    if not can_manage_team(request.user, team):
+        return redirect("team_detail", team_id=team_id)
+    new_cap = get_object_or_404(TeamMembership, team=team, user_id=user_id)
+    with transaction.atomic():
+        TeamMembership.objects.filter(team=team, is_captain=True).update(is_captain=False)
+        new_cap.is_captain = True
+        new_cap.save()
+    messages.success(request, f"Captain transferred to {new_cap.user.username}.")
+    return redirect("team_detail", team_id=team_id)

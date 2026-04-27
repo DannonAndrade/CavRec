@@ -299,7 +299,7 @@
     <nav class="topbar">
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
-            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
             <a href="{% url 'league_list' %}" class="active">Leagues</a>
             <a href="/messages/">Messages</a>
         </div>
@@ -334,6 +334,10 @@
         {% if is_officer %}
             <div class="actions-row">
                 <a class="btn" href="{% url 'team_create' league.id %}">Create Team</a>
+            </div>
+        {% else %}
+            <div class="actions-row" style="justify-content:flex-start; margin-bottom:1rem;">
+                <a class="btn" href="{% url 'team_create' league.id %}">+ Create Team</a>
             </div>
         {% endif %}
 

@@ -112,6 +112,7 @@ class TeamMembership(models.Model):
     )
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="memberships")
     joined_at = models.DateTimeField(auto_now_add=True)
+    is_captain = models.BooleanField(default=False)
 
     class Meta:
         unique_together = [["user", "league"]]

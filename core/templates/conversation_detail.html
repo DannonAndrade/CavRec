@@ -511,7 +511,14 @@
                     <div class="drawer-avatar-placeholder">{{ m.user.username|make_list|first|upper }}</div>
                 {% endif %}
                 <div>
-                    <div class="drawer-member-name">{{ m.user.profile.display_name|default:m.user.username }}</div>
+                    <div class="drawer-member-name">
+                    {{ m.user.profile.display_name|default:m.user.username }}
+                    {% if m.is_captain %}
+                    <span style="display:inline-flex;align-items:center;margin-left:0.3rem;vertical-align:middle;" title="Team Captain">
+                        <svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M0.5 8.5h12M0.5 8.5L2 3l3 2.5L6.5 0.5 8 5.5l3-2.5 1.5 5.5" stroke="#c0c0c0" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    {% endif %}
+                </div>
                     {% if m.user.profile.display_name %}
                     <div class="drawer-member-sub">@{{ m.user.username }}</div>
                     {% endif %}
