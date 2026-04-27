@@ -39,6 +39,23 @@ class AvatarForm(forms.ModelForm):
         fields = ['avatar']
 
 
+class ProfileInfoForm(forms.ModelForm):
+    display_name = forms.CharField(
+        max_length=100,
+        required=False,
+        label='Display name',
+        widget=forms.TextInput(attrs={'placeholder': 'How you appear to others'}),
+    )
+
+    class Meta:
+        model = User
+        fields = ['username', 'email']
+        widgets = {
+            'username': forms.TextInput(attrs={'placeholder': 'Username'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'Email address'}),
+        }
+
+
 class ChangeUserRoleForm(forms.Form):
     ROLE_CHOICES = [
         ("basic", "Basic User"),

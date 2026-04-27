@@ -8,7 +8,7 @@ from django.db.models import Q, Count
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm
+from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm, ProfileInfoForm
 from .models import UploadedFile, UserProfile
 
 from .models import Conversation, Message, Game, TeamMembership, League, Team, TeamJoinRequest
@@ -232,7 +232,7 @@ def team_detail(request, team_id):
     )
     memberships = (
         TeamMembership.objects.filter(team=team)
-        .select_related("user")
+        .select_related("user", "user__profile")
         .order_by("joined_at")
     )
     is_member = TeamMembership.objects.filter(
@@ -260,6 +260,7 @@ def team_detail(request, team_id):
         user_join_request = TeamJoinRequest.objects.filter(
             user=request.user, team=team
         ).first()
+    team_conv = Conversation.objects.filter(team=team).first()
     return render(
         request,
         "leagues/team_detail.html",
@@ -271,6 +272,7 @@ def team_detail(request, team_id):
             "upcoming_games": upcoming_games,
             "pending_requests": pending_requests,
             "user_join_request": user_join_request,
+            "team_conv": team_conv,
         },
     )
 
@@ -453,38 +455,64 @@ def game_delete(request, game_id):
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def profile(request):
-    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
-        form = AvatarForm(request.POST, request.FILES, instance=profile)
-        if form.is_valid():
-            form.save()
-            return redirect('profile')
+        action = request.POST.get('action')
+        if action == 'avatar':
+            avatar_form = AvatarForm(request.POST, request.FILES, instance=user_profile)
+            info_form = ProfileInfoForm(instance=request.user, initial={'display_name': user_profile.display_name})
+            if avatar_form.is_valid():
+                avatar_form.save()
+                return redirect('profile')
+        else:
+            info_form = ProfileInfoForm(request.POST, instance=request.user)
+            avatar_form = AvatarForm(instance=user_profile)
+            if info_form.is_valid():
+                info_form.save()
+                user_profile.display_name = info_form.cleaned_data.get('display_name', '')
+                user_profile.save()
+                return redirect('profile')
     else:
-        form = AvatarForm(instance=profile)
-    return render(request, "profile.html", {"user": request.user, "profile": profile, "form": form})
+        avatar_form = AvatarForm(instance=user_profile)
+        info_form = ProfileInfoForm(instance=request.user, initial={'display_name': user_profile.display_name})
+    return render(request, "profile.html", {
+        "profile": user_profile,
+        "avatar_form": avatar_form,
+        "info_form": info_form,
+    })
 
 
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_list(request):
-    """Inbox: list all conversations for the current user."""
-    conversations = Conversation.objects.filter(participants=request.user)
-    conv_data = []
-    for conv in conversations:
-        other = conv.get_other_participant(request.user)
-        conv_data.append({'conversation': conv, 'other_user': other})
-    context = {'conv_data': conv_data}
-    return render(request, 'conversation_list.html', context)
+    """Team group chats for the current user."""
+    memberships = (
+        TeamMembership.objects.filter(user=request.user)
+        .select_related('team', 'team__league')
+        .order_by('team__league__name', 'team__name')
+    )
+    team_chats = []
+    for m in memberships:
+        conv, _ = Conversation.objects.get_or_create(team=m.team)
+        last_msg = conv.messages.select_related('sender', 'sender__profile').order_by('-sent_at').first()
+        team_chats.append({
+            'team': m.team,
+            'conversation': conv,
+            'last_message': last_msg,
+        })
+    return render(request, 'conversation_list.html', {'team_chats': team_chats})
 
 
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_detail(request, pk):
-    """View a conversation and send replies."""
+    """Team group chat."""
     conversation = get_object_or_404(Conversation, pk=pk)
-    if request.user not in conversation.participants.all():
-        return redirect('home')
-    messages = conversation.messages.all()
+    if not conversation.team:
+        return redirect('conversation_list')
+    if not TeamMembership.objects.filter(user=request.user, team=conversation.team).exists():
+        return redirect('conversation_list')
+
     if request.method == 'POST':
         form = MessageForm(request.POST)
         if form.is_valid():
@@ -492,39 +520,39 @@ def conversation_detail(request, pk):
             msg.conversation = conversation
             msg.sender = request.user
             msg.save()
-            conversation.save()  # updates updated_at
+            conversation.save()
             return redirect('conversation_detail', pk=pk)
     else:
         form = MessageForm()
-    other = conversation.get_other_participant(request.user)
-    context = {
+
+    raw_msgs = list(
+        conversation.messages
+        .select_related('sender', 'sender__profile')
+        .order_by('sent_at')
+    )
+    # Tag each message so the template knows whether to show the sender header
+    for i, msg in enumerate(raw_msgs):
+        prev = raw_msgs[i - 1] if i > 0 else None
+        msg.is_first_in_group = (prev is None or prev.sender_id != msg.sender_id)
+
+    members = (
+        TeamMembership.objects.filter(team=conversation.team)
+        .select_related('user', 'user__profile')
+        .order_by('user__username')
+    )
+
+    return render(request, 'conversation_detail.html', {
         'conversation': conversation,
-        'messages': messages,
+        'team': conversation.team,
+        'messages': raw_msgs,
         'form': form,
-        'other_user': other,
-    }
-    return render(request, 'conversation_detail.html', context)
+        'members': members,
+    })
 
 
 @login_required
-@user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_create(request):
-    """Start a new DM."""
-    if request.method == 'POST':
-        form = StartConversationForm(request.POST)
-        if form.is_valid():
-            recipient = form.cleaned_data['recipient']
-            if recipient.id == request.user.id:
-                form.add_error('recipient', "You can't message yourself.")
-            else:
-                conv = get_or_create_conversation(request.user, recipient)
-                body = form.cleaned_data['body']
-                Message.objects.create(conversation=conv, sender=request.user, body=body)
-                return redirect('conversation_detail', pk=conv.pk)
-    else:
-        form = StartConversationForm()
-    context = {'form': form}
-    return render(request, 'conversation_create.html', context)
+    return redirect('conversation_list')
 
 
 @login_required

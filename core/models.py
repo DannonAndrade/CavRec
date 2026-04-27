@@ -6,20 +6,23 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 class Conversation(models.Model):
-    """DM thread between 2 users."""
+    """Team group chat."""
+    team = models.OneToOneField(
+        'Team',
+        null=True, blank=True,
+        on_delete=models.CASCADE,
+        related_name='conversation',
+    )
     participants = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name='conversations',
-        blank=False
+        blank=True,
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ['-updated_at']
-
-    def get_other_participant(self, user):
-        return self.participants.exclude(id=user.id).first()
 
 
 class Message(models.Model):
@@ -55,6 +58,7 @@ class UserProfile(models.Model):
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="basic")
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     bio = models.TextField(blank=True)
+    display_name = models.CharField(max_length=100, blank=True)
 
     def __str__(self):
         return f"{self.user.username}'s profile"

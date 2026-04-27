@@ -119,63 +119,7 @@
         .flash .success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
         .flash .info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            border: 1px solid #e5e5e5;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        th {
-            text-align: left;
-            padding: 0.6rem 1rem;
-            background: #fafafa;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            border-bottom: 1px solid #e5e5e5;
-        }
-
-        td {
-            padding: 0.75rem 1rem;
-            font-size: 0.9rem;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        tr:last-child td { border-bottom: none; }
-
         .muted { color: #888; font-size: 0.85rem; }
-
-        button.join {
-            background: #111;
-            color: #fff;
-            border: none;
-            padding: 0.4rem 0.85rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            font-weight: 500;
-            transition: background 0.15s;
-        }
-
-        button.join:hover { background: #333; }
-
-        button.request {
-            background: #fff;
-            color: #111;
-            border: 1px solid #aaa;
-            padding: 0.4rem 0.85rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            font-weight: 500;
-            transition: background 0.15s;
-        }
-
-        button.request:hover { background: #f5f5f5; }
 
         .empty {
             text-align: center;
@@ -204,6 +148,138 @@
 
         .btn:hover { background: #f7f7f7; }
 
+        .badge-public {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            background: #dcfce7;
+            color: #166534;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
+        }
+
+        /* Team card list */
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .team-card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            transition: border-color 0.12s, box-shadow 0.12s;
+        }
+
+        .team-card:hover {
+            border-color: #bbb;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .team-card-link {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.9rem 1rem;
+            text-decoration: none;
+            color: #111;
+            min-width: 0;
+        }
+
+        .team-card-info { flex: 1; min-width: 0; }
+
+        .team-card-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #111;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .team-card-meta {
+            font-size: 0.78rem;
+            color: #999;
+            margin-top: 0.1rem;
+        }
+
+        .team-card-arrow {
+            color: #ccc;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-right: 0.25rem;
+        }
+
+        .team-card-action {
+            padding: 0 1rem 0 0;
+            flex-shrink: 0;
+        }
+
+        button.join {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s;
+        }
+
+        button.join:hover { background: #333; }
+
+        button.request {
+            background: #fff;
+            color: #111;
+            border: 1px solid #bbb;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s;
+        }
+
+        button.request:hover { background: #f5f5f5; }
+
+        /* Officer manage table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.6rem 1rem;
+            background: #fafafa;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
         a.team-name-link {
             color: #111;
             text-decoration: none;
@@ -211,20 +287,6 @@
         }
 
         a.team-name-link:hover { text-decoration: underline; }
-
-        .badge-public {
-            display: inline-block;
-            font-size: 0.65rem;
-            font-weight: 600;
-            padding: 0.1rem 0.4rem;
-            border-radius: 3px;
-            background: #dcfce7;
-            color: #166534;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            margin-left: 0.4rem;
-            vertical-align: middle;
-        }
 
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
@@ -276,13 +338,13 @@
         {% endif %}
 
         {% if team_rows %}
+            {% if is_officer %}
             <table>
                 <thead>
                     <tr>
                         <th>Team</th>
                         <th>Members</th>
-                        {% if is_officer %}<th>Manage</th>{% endif %}
-                        {% if not is_officer %}<th></th>{% endif %}
+                        <th>Manage</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -295,7 +357,6 @@
                             {% endif %}
                         </td>
                         <td class="muted">{{ row.member_count }}</td>
-                        {% if is_officer %}
                         <td>
                             <a class="btn" href="{% url 'team_edit' row.team.id %}">Edit</a>
                             <form method="post" action="{% url 'team_delete' row.team.id %}" style="display:inline;">
@@ -303,29 +364,47 @@
                                 <button type="submit" class="btn">Delete</button>
                             </form>
                         </td>
-                        {% else %}
-                            <td style="text-align:right;">
-                                {% if row.is_member %}
-                                    <span class="muted">Joined</span>
-                                {% elif row.has_pending_request %}
-                                    <span class="muted">Requested</span>
-                                {% elif row.team.is_private %}
-                                    <form method="post" action="{% url 'team_join' row.team.id %}" style="display:inline;">
-                                        {% csrf_token %}
-                                        <button type="submit" class="request">Request to Join</button>
-                                    </form>
-                                {% else %}
-                                    <form method="post" action="{% url 'team_join' row.team.id %}" style="display:inline;">
-                                        {% csrf_token %}
-                                        <button type="submit" class="join">Join</button>
-                                    </form>
-                                {% endif %}
-                            </td>
-                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <div class="team-list">
+                {% for row in team_rows %}
+                <div class="team-card">
+                    <a class="team-card-link" href="{% url 'team_detail' row.team.id %}">
+                        <div class="team-card-info">
+                            <div class="team-card-name">
+                                {{ row.team.name }}
+                                {% if not row.team.is_private %}
+                                    <span class="badge-public" style="margin-left:0.4rem;">Public</span>
+                                {% endif %}
+                            </div>
+                            <div class="team-card-meta">{{ row.member_count }} member{{ row.member_count|pluralize }}</div>
+                        </div>
+                        <span class="team-card-arrow">›</span>
+                    </a>
+                    <div class="team-card-action">
+                        {% if row.is_member %}
+                            <span class="muted">Joined</span>
+                        {% elif row.has_pending_request %}
+                            <span class="muted">Requested</span>
+                        {% elif row.team.is_private %}
+                            <form method="post" action="{% url 'team_join' row.team.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="request">Request to Join</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{% url 'team_join' row.team.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="join">Join</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
         {% else %}
             <p class="empty">No teams in this league yet.</p>
         {% endif %}

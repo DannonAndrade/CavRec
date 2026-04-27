@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -50,7 +50,7 @@
             transition: background 0.15s, color 0.15s;
         }
 
-        .topbar-links a:hover { background: #f5f5f5; color: #111; }
+        .topbar-links a:hover { background: #f0f0f0; color: #111; }
 
         .topbar-right {
             margin-left: auto;
@@ -78,75 +78,158 @@
             font-size: 0.8rem;
             font-weight: 600;
             color: #fff;
+            text-decoration: none;
         }
 
         main {
-            max-width: 520px;
+            max-width: 480px;
             margin: 0 auto;
             padding: 2.5rem 1.5rem 5rem;
         }
 
-        .profile-top {
+        /* Avatar hero */
+        .avatar-hero {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 1.2rem;
             margin-bottom: 2rem;
         }
 
-        .avatar-circle {
-            width: 64px;
-            height: 64px;
+        .avatar-wrap {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            cursor: pointer;
+            margin-bottom: 0.85rem;
+        }
+
+        .avatar-img,
+        .avatar-placeholder {
+            width: 96px;
+            height: 96px;
             border-radius: 50%;
             object-fit: cover;
-            flex-shrink: 0;
+            display: block;
         }
 
         .avatar-placeholder {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
             background: #e8e8e8;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 600;
+            font-size: 2.2rem;
+            font-weight: 700;
             color: #888;
-            flex-shrink: 0;
         }
 
-        .profile-name {
-            font-size: 1.25rem;
-            font-weight: 600;
+        .avatar-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .avatar-wrap:hover .avatar-overlay { opacity: 1; }
+
+        .avatar-overlay svg { color: #fff; }
+
+        .avatar-name {
+            font-size: 1.35rem;
+            font-weight: 700;
             letter-spacing: -0.01em;
         }
 
-        .profile-email {
+        .avatar-email {
             font-size: 0.85rem;
             color: #888;
             margin-top: 0.15rem;
         }
 
-        .section-label {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #111;
-            letter-spacing: -0.01em;
-            margin-bottom: 0.5rem;
+        .avatar-upload-btn {
+            margin-top: 0.6rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #444;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s;
+            font-family: inherit;
         }
 
-        .detail-list {
+        .avatar-upload-btn:hover { background: #f5f5f5; border-color: #bbb; }
+
+        /* Cards */
+        .card {
+            background: #fff;
             border: 1px solid #e5e5e5;
             border-radius: 10px;
             overflow: hidden;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
 
+        .card-header {
+            padding: 0.85rem 1rem 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #111;
+            letter-spacing: -0.01em;
+        }
+
+        .card-body { padding: 0.75rem 1rem 1rem; }
+
+        /* Form fields */
+        .field { margin-bottom: 0.85rem; }
+        .field:last-of-type { margin-bottom: 0; }
+
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.3rem;
+        }
+
+        .field input {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            padding: 0.55rem 0.8rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: #111;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .field input:focus { border-color: #999; }
+
+        .errorlist {
+            list-style: none;
+            color: #dc2626;
+            font-size: 0.78rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Read-only detail rows */
         .detail-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.7rem 1rem;
+            padding: 0.65rem 1rem;
             border-bottom: 1px solid #f0f0f0;
             font-size: 0.88rem;
         }
@@ -165,46 +248,28 @@
             color: #555;
         }
 
-        .upload-section {
-            border: 1px solid #e5e5e5;
-            border-radius: 10px;
-            padding: 1rem;
-        }
-
-        .upload-section form {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .upload-section p { margin: 0; }
-        .upload-section label {
-            display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #555;
-            margin-bottom: 0.25rem;
-        }
-
-        .upload-section input[type="file"] {
-            font-size: 0.84rem;
-            color: #555;
-        }
-
+        /* Buttons */
         .btn-save {
             background: #111;
             color: #fff;
             border: none;
-            padding: 0.5rem 1.2rem;
-            border-radius: 6px;
+            padding: 0.55rem 1.3rem;
+            border-radius: 7px;
             font-size: 0.85rem;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
-            width: fit-content;
             transition: background 0.15s;
+            margin-top: 1rem;
+            font-family: inherit;
         }
 
         .btn-save:hover { background: #333; }
+
+        /* Flash messages */
+        .flash { list-style: none; margin-bottom: 1.25rem; }
+        .flash li { padding: 0.6rem 0.85rem; border-radius: 7px; font-size: 0.85rem; margin-bottom: 0.4rem; }
+        .flash .success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .flash .error   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
@@ -228,28 +293,72 @@
     </nav>
 
     <main>
-        <div class="profile-top">
-            {% if profile.avatar %}
-                <img class="avatar-circle" src="{{ profile.avatar.url }}" alt="">
-            {% else %}
-                <div class="avatar-placeholder">{{ user.username|make_list|first|upper }}</div>
-            {% endif %}
-            <div>
-                <div class="profile-name">{{ user.username }}</div>
-                <div class="profile-email">{{ user.email }}</div>
+
+        {% if messages %}
+        <ul class="flash">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <!-- Avatar hero -->
+        <div class="avatar-hero">
+            <form id="avatar-form" method="post" enctype="multipart/form-data" action="">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="avatar">
+                <input type="file" id="avatar-input" name="avatar" accept="image/*" style="display:none;">
+            </form>
+
+            <div class="avatar-wrap" onclick="document.getElementById('avatar-input').click()">
+                {% if profile.avatar %}
+                    <img id="avatar-preview" class="avatar-img" src="{{ profile.avatar.url }}" alt="">
+                {% else %}
+                    <img id="avatar-preview" class="avatar-img" src="" alt="" style="display:none;">
+                    <div id="avatar-placeholder" class="avatar-placeholder">{{ user.username|make_list|first|upper }}</div>
+                {% endif %}
+                <div class="avatar-overlay">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="avatar-name">{{ profile.display_name|default:user.username }}</div>
+            <div class="avatar-email">{{ user.email }}</div>
+
+            <button type="button" class="avatar-upload-btn" onclick="document.getElementById('avatar-input').click()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Upload photo
+            </button>
+        </div>
+
+        <!-- Account info (editable) -->
+        <div class="card">
+            <div class="card-header">Account</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="info">
+                    {% for field in info_form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn-save">Save changes</button>
+                </form>
             </div>
         </div>
 
-        <div class="section-label">Details</div>
-        <div class="detail-list">
-            <div class="detail-row">
-                <span class="detail-label">Username</span>
-                <span class="detail-value">{{ user.username }}</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-label">Email</span>
-                <span class="detail-value">{{ user.email }}</span>
-            </div>
+        <!-- Read-only details -->
+        <div class="card">
             <div class="detail-row">
                 <span class="detail-label">Role</span>
                 <span class="detail-value"><span class="role-tag">{{ profile.get_role_display }}</span></span>
@@ -260,16 +369,28 @@
             </div>
         </div>
 
-        <div class="section-label">Profile Picture</div>
-        <div class="upload-section">
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button class="btn-save" type="submit">Save</button>
-            </form>
-        </div>
     </main>
+
+    <script>
+        const input = document.getElementById('avatar-input');
+        const preview = document.getElementById('avatar-preview');
+        const placeholder = document.getElementById('avatar-placeholder');
+
+        input.addEventListener('change', function() {
+            if (!this.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(this.files[0]);
+            // Auto-submit after brief preview
+            setTimeout(function() {
+                document.getElementById('avatar-form').submit();
+            }, 300);
+        });
+    </script>
 
 </body>
 </html>
-

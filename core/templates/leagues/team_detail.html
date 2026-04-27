@@ -105,8 +105,6 @@
         }
 
         .page-subtitle { color: #888; font-size: 0.875rem; }
-        .page-subtitle a { color: #555; text-decoration: none; }
-        .page-subtitle a:hover { text-decoration: underline; }
 
         .flash { list-style: none; margin-bottom: 1rem; }
 
@@ -215,6 +213,61 @@
         tr:last-child td { border-bottom: none; }
         .muted { color: #888; font-size: 0.85rem; }
 
+        /* Roster */
+        .roster-list {
+            list-style: none;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .roster-item {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.7rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .roster-item:last-child { border-bottom: none; }
+
+        .roster-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .roster-avatar-placeholder {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        .roster-info { flex: 1; min-width: 0; }
+
+        .roster-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .roster-sub {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: 0.1rem;
+        }
+
         .empty {
             text-align: center;
             padding: 2rem 1rem;
@@ -311,7 +364,7 @@
                 {% if not team.is_private %}<span class="badge-public">Public</span>{% endif %}
             </h1>
             <p class="page-subtitle">
-                <a href="{% url 'league_teams' team.league_id %}">{{ team.league.name }}</a>
+                {{ team.league.name }}
                 &middot; {{ memberships|length }} player{{ memberships|length|pluralize }}
             </p>
         </div>
@@ -328,6 +381,9 @@
             {% if is_officer %}
                 <a class="btn" href="{% url 'team_edit' team.id %}">Edit team</a>
             {% elif is_member %}
+                {% if team_conv %}
+                <a class="btn btn-primary" href="{% url 'conversation_detail' pk=team_conv.pk %}">Team Chat</a>
+                {% endif %}
                 <span class="muted">You are on this team</span>
             {% elif user_join_request %}
                 {% if user_join_request.status == "pending" %}
@@ -385,27 +441,21 @@
 
         <div class="section-label">Roster</div>
         {% if memberships %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Player</th>
-                    <th>Joined</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for m in memberships %}
-                <tr>
-                    <td>
-                        <strong>{{ m.user.username }}</strong>
-                        {% if m.user.get_full_name %}
-                            <span class="muted"> — {{ m.user.get_full_name }}</span>
-                        {% endif %}
-                    </td>
-                    <td class="muted">{{ m.joined_at|date:"M j, Y" }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <ul class="roster-list">
+            {% for m in memberships %}
+            <li class="roster-item">
+                {% if m.user.profile.avatar %}
+                    <img class="roster-avatar" src="{{ m.user.profile.avatar.url }}" alt="">
+                {% else %}
+                    <div class="roster-avatar-placeholder">{{ m.user.username|make_list|first|upper }}</div>
+                {% endif %}
+                <div class="roster-info">
+                    <div class="roster-name">{{ m.user.profile.display_name|default:m.user.username }}</div>
+                    <div class="roster-sub">Joined {{ m.joined_at|date:"M j, Y" }}</div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
         {% else %}
         <p class="empty">No players on this team yet.</p>
         {% endif %}
