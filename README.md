@@ -8,7 +8,7 @@ A web application built for CS 3240 (Software Engineering) at the University of 
 
 ## Team
 
-**CS 3240 — Spring 2026 | Project B-03**
+**CS 3240 - Spring 2026 | Project B-03**
 
 - Tyler Nguyen
 - Jason Lin
@@ -60,7 +60,7 @@ A web application built for CS 3240 (Software Engineering) at the University of 
 - Per-league standings derived from game results (with manual win/loss/tie adjustment)
 
 ### Messaging
-- Automatic group chat per team — all members can participate
+- Automatic group chat per team; all members can participate
 - Officers can start one-on-one direct messages with any user
 - Basic users can only access their team group chats
 
