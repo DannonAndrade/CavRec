@@ -196,10 +196,10 @@
     {% if not is_admin %}
     <div class="topbar-links">
         <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
-        <a href="{% url 'my_teams' %}">My Teams</a>
+        {% if not is_officer %}<a href="{% url 'my_teams' %}">My Teams</a>{% endif %}
         <a href="{% url 'league_list' %}">Leagues</a>
         <a href="/messages/">Messages</a>
-            <a href="{% url 'file_list' %}">Bulletin</a>
+        <a href="{% url 'file_list' %}">Bulletin</a>
     </div>
     {% endif %}
     <div class="topbar-right">

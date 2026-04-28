@@ -578,7 +578,7 @@ def team_join(request, team_id):
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def apply_page(request):
-    return render(request, "apply.html")
+    return render(request, "apply.html", {"is_officer": is_officer(request.user)})
 
 
 @login_required
@@ -815,6 +815,7 @@ def profile(request):
         "profile": user_profile,
         "avatar_form": avatar_form,
         "info_form": info_form,
+        "is_officer": is_officer(request.user),
     })
 
 
@@ -907,6 +908,7 @@ def conversation_detail(request, pk):
         'messages': raw_msgs,
         'form': form,
         'members': members,
+        'is_officer': is_officer(request.user),
     })
 
 

@@ -209,10 +209,11 @@
     <nav class="topbar">
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
-            <a href="{% url 'my_schedule' %}">Schedule</a>
-            <a href="{% url 'my_teams' %}">My Teams</a>
+            <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
+            {% if not is_officer %}<a href="{% url 'my_teams' %}">My Teams</a>{% endif %}
             <a href="{% url 'league_list' %}">Leagues</a>
             <a href="/messages/" class="active">Messages</a>
+            <a href="{% url 'file_list' %}">Bulletin</a>
         </div>
         <div class="topbar-right">
             <a href="/accounts/logout/">Log out</a>
