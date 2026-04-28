@@ -837,15 +837,16 @@ def conversation_list(request):
             'last_message': last_msg,
         })
 
-    dm_convs = (
-        Conversation.objects.filter(team=None, participants=request.user)
-        .order_by('-updated_at')
-    )
     dms = []
-    for conv in dm_convs:
-        other = conv.participants.exclude(pk=request.user.pk).select_related('profile').first()
-        last_msg = conv.messages.select_related('sender', 'sender__profile').order_by('-sent_at').first()
-        dms.append({'conversation': conv, 'other_user': other, 'last_message': last_msg})
+    if is_officer(request.user):
+        dm_convs = (
+            Conversation.objects.filter(team=None, participants=request.user)
+            .order_by('-updated_at')
+        )
+        for conv in dm_convs:
+            other = conv.participants.exclude(pk=request.user.pk).select_related('profile').first()
+            last_msg = conv.messages.select_related('sender', 'sender__profile').order_by('-sent_at').first()
+            dms.append({'conversation': conv, 'other_user': other, 'last_message': last_msg})
 
     return render(request, 'conversation_list.html', {
         'team_chats': team_chats,
@@ -871,7 +872,7 @@ def conversation_detail(request, pk):
             .order_by('-is_captain', 'user__username')
         )
     else:
-        if not conversation.participants.filter(pk=request.user.pk).exists():
+        if not is_officer(request.user) or not conversation.participants.filter(pk=request.user.pk).exists():
             return redirect('conversation_list')
         is_dm = True
         other_user = conversation.participants.exclude(pk=request.user.pk).select_related('profile').first()
