@@ -1,15 +1,15 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Files — CavRec</title>
+    <title>Bulletin — CavRec</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
             color: #111;
             min-height: 100vh;
         }
@@ -89,100 +89,158 @@
 
         .page-header {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.75rem;
+            gap: 1rem;
         }
 
         .page-title {
-            font-size: 1.35rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: #888;
+            font-size: 0.875rem;
         }
 
         .btn-upload {
-            text-decoration: none;
+            display: inline-block;
             background: #111;
             color: #fff;
             padding: 0.45rem 1rem;
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 0.82rem;
-            font-weight: 500;
-            transition: background 0.15s;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
-
         .btn-upload:hover { background: #333; }
 
-        .file-list {
-            list-style: none;
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .doc-card {
+            background: #fff;
             border: 1px solid #e5e5e5;
             border-radius: 10px;
-            overflow: hidden;
+            padding: 1rem 1.1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
         }
 
-        .file-item {
+        .doc-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid #f0f0f0;
-            gap: 0.75rem;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 0.05rem;
         }
 
-        .file-item:last-child { border-bottom: none; }
+        .icon-rules   { background: #dbeafe; }
+        .icon-waiver  { background: #fce7f3; }
+        .icon-safety  { background: #fef9c3; }
+        .icon-other   { background: #f0f0f0; }
 
-        .file-name {
-            font-size: 0.9rem;
-            font-weight: 500;
-            flex: 1;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .doc-body { flex: 1; min-width: 0; }
+
+        .doc-top {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.25rem;
+        }
+
+        .doc-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .cat-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .cat-rules   { background: #dbeafe; color: #1e40af; }
+        .cat-waiver  { background: #fce7f3; color: #9d174d; }
+        .cat-safety  { background: #fef9c3; color: #854d0e; }
+        .cat-other   { background: #f0f0f0; color: #555; }
+
+        .doc-desc {
+            font-size: 0.82rem;
+            color: #555;
+            margin-bottom: 0.35rem;
+            line-height: 1.45;
+        }
+
+        .doc-meta {
+            font-size: 0.72rem;
+            color: #aaa;
+        }
+
+        .doc-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        .btn-download {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #111;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 0.3rem 0.75rem;
+            text-decoration: none;
             white-space: nowrap;
         }
+        .btn-download:hover { background: #eaeaea; }
 
-        .file-name a {
-            color: #111;
-            text-decoration: none;
-        }
-
-        .file-name a:hover { text-decoration: underline; }
-
-        .file-preview {
-            max-width: 100%;
-            max-height: 160px;
-            border-radius: 6px;
-            margin-top: 0.5rem;
-        }
-
-        .file-delete {
+        .btn-delete {
+            font-size: 0.72rem;
+            color: #aaa;
             background: none;
-            border: 1px solid #ddd;
-            color: #888;
-            padding: 0.3rem 0.7rem;
-            border-radius: 5px;
-            font-size: 0.75rem;
+            border: none;
             cursor: pointer;
-            transition: color 0.15s, border-color 0.15s;
+            font-family: inherit;
+            padding: 0;
         }
-
-        .file-delete:hover { color: #dc2626; border-color: #dc2626; }
+        .btn-delete:hover { color: #dc2626; }
 
         .empty {
             text-align: center;
-            padding: 3rem 1rem;
+            padding: 3.5rem 1rem;
             color: #888;
             font-size: 0.9rem;
-        }
-
-        .empty a {
-            color: #111;
-            text-decoration: underline;
-            text-underline-offset: 3px;
         }
 
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
             main { padding: 1.5rem 1rem 4rem; }
+            .doc-card { flex-direction: column; gap: 0.6rem; }
+            .doc-actions { flex-direction: row; align-items: center; }
         }
     </style>
 </head>
@@ -191,11 +249,11 @@
     <nav class="topbar">
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
-            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
             <a href="{% url 'my_teams' %}">My Teams</a>
             <a href="{% url 'league_list' %}">Leagues</a>
             <a href="/messages/">Messages</a>
-            <a href="/files/" class="active">Files</a>
+            <a href="{% url 'file_list' %}" class="active">Bulletin</a>
         </div>
         <div class="topbar-right">
             <a href="/accounts/logout/">Log out</a>
@@ -205,34 +263,57 @@
 
     <main>
         <div class="page-header">
-            <h1 class="page-title">Files</h1>
-            <a class="btn-upload" href="/upload/">Upload</a>
+            <div>
+                <h1 class="page-title">Bulletin Board</h1>
+                <p class="page-subtitle">Official documents posted by league officers</p>
+            </div>
+            {% if is_officer %}
+            <a class="btn-upload" href="{% url 'upload' %}">+ Upload</a>
+            {% endif %}
         </div>
 
         {% if files %}
-            <ul class="file-list">
+            <div class="doc-list">
                 {% for f in files %}
-                <li class="file-item">
-                    <div class="file-name">
-                        <a href="{{ f.file.url }}" target="_blank">{{ f.file.name }}</a>
-                        {% with ext=f.file.url|lower %}
-                            {% if ".jpg" in ext or ".jpeg" in ext or ".png" in ext %}
-                                <br><img class="file-preview" src="{{ f.file.url }}">
-                            {% endif %}
-                        {% endwith %}
+                <div class="doc-card">
+                    <div class="doc-icon
+                        {% if f.category == 'rules' %}icon-rules
+                        {% elif f.category == 'waiver' %}icon-waiver
+                        {% elif f.category == 'safety' %}icon-safety
+                        {% else %}icon-other{% endif %}">
+                        {% if f.category == 'rules' %}📋
+                        {% elif f.category == 'waiver' %}✍️
+                        {% elif f.category == 'safety' %}🦺
+                        {% else %}📄{% endif %}
                     </div>
-                    <form action="{% url 'delete_file' f.pk %}" method="post" style="flex-shrink:0;">
-                        {% csrf_token %}
-                        <button type="submit" class="file-delete">Delete</button>
-                    </form>
-                </li>
+                    <div class="doc-body">
+                        <div class="doc-top">
+                            <span class="doc-title">{{ f.title }}</span>
+                            <span class="cat-tag cat-{{ f.category }}">{{ f.get_category_display }}</span>
+                        </div>
+                        {% if f.description %}
+                        <p class="doc-desc">{{ f.description }}</p>
+                        {% endif %}
+                        <div class="doc-meta">
+                            Posted {% if f.uploaded_by %}by {{ f.uploaded_by.username }} · {% endif %}{{ f.uploaded_at|date:"M j, Y" }}
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <a class="btn-download" href="{{ f.file.url }}" target="_blank" download>Download</a>
+                        {% if is_officer %}
+                        <form method="post" action="{% url 'delete_file' f.pk %}" onsubmit="return confirm('Delete this document?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
                 {% endfor %}
-            </ul>
+            </div>
         {% else %}
-            <p class="empty">No files yet. <a href="/upload/">Upload one</a></p>
+            <p class="empty">No documents posted yet.{% if is_officer %} Upload one above.{% endif %}</p>
         {% endif %}
     </main>
 
 </body>
 </html>
-

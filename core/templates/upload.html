@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload — CavRec</title>
+    <title>Post Document — CavRec</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -82,52 +82,105 @@
         }
 
         main {
-            max-width: 480px;
+            max-width: 520px;
             margin: 0 auto;
             padding: 2.5rem 1.5rem 5rem;
         }
 
+        .back { margin-bottom: 1.25rem; font-size: 0.85rem; }
+        .back a { color: #555; text-decoration: none; }
+        .back a:hover { text-decoration: underline; color: #111; }
+
         .page-title {
-            font-size: 1.35rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
             margin-bottom: 0.25rem;
         }
 
         .page-subtitle {
             color: #888;
             font-size: 0.875rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 2rem;
         }
 
-        form p { margin-bottom: 1rem; }
+        .field {
+            margin-bottom: 1.25rem;
+        }
 
-        form p label {
+        .field label {
             display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.78rem;
+            font-weight: 700;
             color: #555;
-            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
         }
 
-        form input[type="file"] {
+        .field input[type="text"],
+        .field textarea,
+        .field select {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            padding: 0.55rem 0.8rem;
+            font-size: 0.88rem;
+            font-family: inherit;
+            color: #111;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .field input[type="text"]:focus,
+        .field textarea:focus,
+        .field select:focus {
+            border-color: #999;
+        }
+
+        .field textarea { resize: vertical; }
+
+        .field input[type="file"] {
             font-size: 0.85rem;
             color: #555;
         }
 
-        .btn-upload {
+        .field-help {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: 0.3rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        .btn-submit {
             background: #111;
             color: #fff;
             border: none;
             padding: 0.55rem 1.4rem;
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 0.88rem;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
+            font-family: inherit;
             transition: background 0.15s;
         }
 
-        .btn-upload:hover { background: #333; }
+        .btn-submit:hover { background: #333; }
+
+        .btn-cancel {
+            font-size: 0.85rem;
+            color: #888;
+            text-decoration: none;
+        }
+
+        .btn-cancel:hover { color: #111; }
 
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
@@ -140,11 +193,11 @@
     <nav class="topbar">
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
-            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% url 'master_schedule' %}">Schedule</a>
             <a href="{% url 'my_teams' %}">My Teams</a>
             <a href="{% url 'league_list' %}">Leagues</a>
             <a href="/messages/">Messages</a>
-            <a href="/files/" class="active">Files</a>
+            <a href="{% url 'file_list' %}" class="active">Bulletin</a>
         </div>
         <div class="topbar-right">
             <a href="/accounts/logout/">Log out</a>
@@ -153,16 +206,40 @@
     </nav>
 
     <main>
-        <h1 class="page-title">Upload a File</h1>
-        <p class="page-subtitle">Select a file to share with your organization</p>
+        <p class="back"><a href="{% url 'file_list' %}">← Back to Bulletin</a></p>
+        <h1 class="page-title">Post a Document</h1>
+        <p class="page-subtitle">Uploaded documents are visible to all members.</p>
 
         <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn-upload">Upload</button>
+
+            <div class="field">
+                <label for="{{ form.title.id_for_label }}">Title</label>
+                {{ form.title }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.category.id_for_label }}">Category</label>
+                {{ form.category }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.description.id_for_label }}">Description <span style="font-weight:400;color:#bbb;">(optional)</span></label>
+                {{ form.description }}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.file.id_for_label }}">File</label>
+                {{ form.file }}
+                <p class="field-help">PDF, Word, or image files recommended.</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">Post to Bulletin</button>
+                <a class="btn-cancel" href="{% url 'file_list' %}">Cancel</a>
+            </div>
         </form>
     </main>
 
 </body>
 </html>
-

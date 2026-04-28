@@ -47,7 +47,9 @@ def upload_file(request):
     if request.method == 'POST':
         form = UploadForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            doc = form.save(commit=False)
+            doc.uploaded_by = request.user
+            doc.save()
             return redirect('file_list')
     else:
         form = UploadForm()
@@ -57,8 +59,11 @@ def upload_file(request):
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def file_list(request):
-    files = UploadedFile.objects.all()
-    return render(request, 'core/file_list.html', {'files': files})
+    files = UploadedFile.objects.select_related('uploaded_by').order_by('-uploaded_at')
+    return render(request, 'core/file_list.html', {
+        'files': files,
+        'is_officer': is_officer(request.user),
+    })
 
 
 def get_or_create_conversation(user1, user2):

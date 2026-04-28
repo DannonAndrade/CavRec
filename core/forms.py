@@ -30,7 +30,11 @@ class StartConversationForm(forms.Form):
 class UploadForm(forms.ModelForm):
     class Meta:
         model = UploadedFile
-        fields = ['file']
+        fields = ['title', 'description', 'category', 'file']
+        widgets = {
+            'title': forms.TextInput(attrs={'placeholder': 'Document title'}),
+            'description': forms.Textarea(attrs={'placeholder': 'Brief description (optional)', 'rows': 3}),
+        }
 
 
 class AvatarForm(forms.ModelForm):
