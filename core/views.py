@@ -203,11 +203,98 @@ def my_schedule(request):
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def league_list(request):
-    """Browse all leagues; each links to its team list."""
-    leagues = League.objects.annotate(team_count=Count("teams", distinct=True)).order_by("name")
+    """Browse all leagues with inline accordion dropdowns showing teams."""
+    from collections import defaultdict
+
+    user_is_officer = is_officer(request.user)
+
+    leagues = list(
+        League.objects.annotate(team_count=Count("teams", distinct=True)).order_by("name")
+    )
+
+    all_teams = list(
+        Team.objects.annotate(member_count=Count("memberships", distinct=True)).order_by("name")
+    )
+    team_by_id = {t.id: t for t in all_teams}
+    teams_by_league = defaultdict(list)
+    for t in all_teams:
+        teams_by_league[t.league_id].append(t)
+
+    # Compute W/L/T from final games for all teams in one pass
+    records = {t.id: {"w": 0, "l": 0, "t_": 0} for t in all_teams}
+    all_team_ids = set(team_by_id.keys())
+    final_games = Game.objects.filter(status="final").values(
+        "home_team_id", "away_team_id", "home_score", "away_score"
+    )
+    for g in final_games:
+        h, a = g["home_team_id"], g["away_team_id"]
+        if h not in all_team_ids or a not in all_team_ids:
+            continue
+        hs, as_ = g["home_score"], g["away_score"]
+        if hs is None or as_ is None:
+            continue
+        if hs > as_:
+            records[h]["w"] += 1
+            records[a]["l"] += 1
+        elif as_ > hs:
+            records[a]["w"] += 1
+            records[h]["l"] += 1
+        else:
+            records[h]["t_"] += 1
+            records[a]["t_"] += 1
+
+    def total_record(team_id):
+        t = team_by_id[team_id]
+        r = records[team_id]
+        return {
+            "total_w": r["w"] + t.wins_adj,
+            "total_l": r["l"] + t.losses_adj,
+            "total_t": r["t_"] + t.ties_adj,
+        }
+
+    # User membership / pending request info
+    user_team_by_league = {}
+    pending_team_ids = set()
+    warn_by_league = {}
+    if not user_is_officer:
+        mems = list(
+            TeamMembership.objects.filter(user=request.user).select_related("team")
+        )
+        for mem in mems:
+            user_team_by_league[mem.league_id] = mem.team_id
+        pending_team_ids = set(
+            TeamJoinRequest.objects.filter(
+                user=request.user, status="pending"
+            ).values_list("team_id", flat=True)
+        )
+        for mem in mems:
+            if TeamMembership.objects.filter(team=mem.team).count() == 1:
+                warn_by_league[mem.league_id] = mem.team.name
+
+    league_data = []
+    for league in leagues:
+        lg_teams = teams_by_league.get(league.id, [])
+        user_team_id = user_team_by_league.get(league.id)
+        team_rows = [
+            {
+                "team": t,
+                "member_count": t.member_count,
+                "is_member": t.id == user_team_id,
+                "has_pending_request": t.id in pending_team_ids,
+                "record": total_record(t.id),
+            }
+            for t in lg_teams
+        ]
+        league_data.append({
+            "league": league,
+            "team_rows": team_rows,
+            "warn_disband": league.id in warn_by_league,
+            "current_team_name": warn_by_league.get(league.id, ""),
+        })
+
     return render(request, "leagues/league_list.html", {
-        "leagues": leagues,
-        "is_officer": is_officer(request.user),
+        "league_data": league_data,
+        "is_officer": user_is_officer,
     })
 
 

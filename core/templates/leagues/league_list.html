@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -115,17 +115,17 @@
             display: flex;
             align-items: center;
             padding: 0.85rem 1rem;
+            cursor: pointer;
+            user-select: none;
             transition: background 0.12s;
         }
 
         .league-row:hover { background: #fafafa; }
 
-        .league-row-link {
+        .league-row-body {
             display: flex;
             align-items: center;
             flex: 1;
-            text-decoration: none;
-            color: #111;
             min-width: 0;
         }
 
@@ -140,10 +140,197 @@
             margin-left: 0.5rem;
         }
 
-        .league-arrow {
+        .league-chevron {
             margin-left: auto;
             color: #ccc;
-            font-size: 0.85rem;
+            font-size: 1.05rem;
+            display: inline-block;
+            transition: transform 0.2s ease;
+            line-height: 1;
+        }
+
+        .league-chevron.open {
+            transform: rotate(90deg);
+        }
+
+        .league-meta {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-top: 0.2rem;
+        }
+
+        .meta-tag {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .meta-coed    { background: #e0f2fe; color: #0369a1; }
+        .meta-mens    { background: #dbeafe; color: #1e40af; }
+        .meta-womens  { background: #fce7f3; color: #9d174d; }
+        .meta-morning { background: #fef9c3; color: #854d0e; }
+        .meta-afternoon { background: #ffedd5; color: #9a3412; }
+        .meta-evening { background: #ede9fe; color: #5b21b6; }
+        .meta-days    { background: #f0fdf4; color: #166534; }
+
+        .league-edit-link {
+            margin-left: 0.75rem;
+            font-size: 0.75rem;
+            color: #aaa;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+        .league-edit-link:hover { color: #555; }
+
+        .btn-delete-league {
+            margin-left: 0.5rem;
+            font-size: 0.75rem;
+            color: #f87171;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .btn-delete-league:hover { color: #b91c1c; }
+
+        /* Dropdown content */
+        .league-dropdown {
+            overflow: hidden;
+            max-height: 0;
+            background: #fafafa;
+            border-top: 1px solid #f0f0f0;
+            padding: 0 1rem;
+        }
+
+        .dropdown-actions {
+            margin-bottom: 0.75rem;
+        }
+
+        .btn-create-team {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #555;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.3rem 0.75rem;
+            text-decoration: none;
+            transition: background 0.12s;
+        }
+        .btn-create-team:hover { background: #f5f5f5; color: #111; }
+
+        .dropdown-team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .dropdown-team-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+        }
+
+        .dropdown-team-row.is-member {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .dropdown-team-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dropdown-team-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #111;
+            text-decoration: none;
+        }
+        .dropdown-team-name:hover { text-decoration: underline; }
+
+        .dropdown-team-meta {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.1rem;
+        }
+
+        .dropdown-team-action {
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        .muted { color: #888; font-size: 0.82rem; }
+
+        button.join {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-family: inherit;
+        }
+        button.join:hover { background: #333; }
+
+        button.request {
+            background: #fff;
+            color: #111;
+            border: 1px solid #bbb;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-family: inherit;
+        }
+        button.request:hover { background: #f5f5f5; }
+
+        .badge-public {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-weight: 600;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            background: #dcfce7;
+            color: #166534;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-left: 0.35rem;
+            vertical-align: middle;
+        }
+
+        .btn-xs {
+            font-size: 0.72rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+            background: #fff;
+            cursor: pointer;
+            font-family: inherit;
+            color: #555;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-xs:hover { background: #f5f5f5; }
+
+        .dropdown-empty {
+            font-size: 0.84rem;
+            color: #aaa;
+            padding: 0.25rem 0;
         }
 
         .empty {
@@ -165,26 +352,6 @@
             font-weight: 600;
         }
         .btn-new:hover { background: #333; }
-
-        .league-edit-link {
-            margin-left: 0.75rem;
-            font-size: 0.75rem;
-            color: #aaa;
-            text-decoration: none;
-        }
-        .league-edit-link:hover { color: #555; }
-
-        .btn-delete-league {
-            margin-left: 0.5rem;
-            font-size: 0.75rem;
-            color: #f87171;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-family: inherit;
-            padding: 0;
-        }
-        .btn-delete-league:hover { color: #b91c1c; }
 
         /* Filter bar */
         .filter-bar {
@@ -226,30 +393,6 @@
 
         .filter-pill:hover { border-color: #bbb; color: #111; }
         .filter-pill.active { background: #111; color: #fff; border-color: #111; }
-
-        .league-meta {
-            display: flex;
-            gap: 0.4rem;
-            flex-wrap: wrap;
-            margin-top: 0.2rem;
-        }
-
-        .meta-tag {
-            font-size: 0.68rem;
-            font-weight: 600;
-            padding: 0.1rem 0.4rem;
-            border-radius: 3px;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .meta-coed    { background: #e0f2fe; color: #0369a1; }
-        .meta-mens    { background: #dbeafe; color: #1e40af; }
-        .meta-womens  { background: #fce7f3; color: #9d174d; }
-        .meta-morning { background: #fef9c3; color: #854d0e; }
-        .meta-afternoon { background: #ffedd5; color: #9a3412; }
-        .meta-evening { background: #ede9fe; color: #5b21b6; }
-        .meta-days    { background: #f0fdf4; color: #166534; }
 
         .no-results {
             text-align: center;
@@ -320,42 +463,94 @@
             </div>
         </div>
 
-        {% if leagues %}
+        {% if league_data %}
             <ul class="league-list" id="league-list">
-                {% for league in leagues %}
+                {% for item in league_data %}
                 <li class="league-list-item"
-                    data-gender="{{ league.gender }}"
-                    data-days="{{ league.days_of_week }}"
-                    data-time="{{ league.game_time }}">
-                    <div class="league-row">
-                        <a class="league-row-link" href="{% url 'league_teams' league.id %}">
+                    data-gender="{{ item.league.gender }}"
+                    data-days="{{ item.league.days_of_week }}"
+                    data-time="{{ item.league.game_time }}">
+
+                    <!-- Clickable header row -->
+                    <div class="league-row" data-league="{{ item.league.id }}">
+                        <div class="league-row-body">
                             <div style="flex:1;min-width:0;">
                                 <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-                                    <span class="league-name">{{ league.name }}</span>
-                                    <span class="league-count">{{ league.team_count }} team{{ league.team_count|pluralize }}</span>
+                                    <span class="league-name">{{ item.league.name }}</span>
+                                    <span class="league-count">{{ item.league.team_count }} team{{ item.league.team_count|pluralize }}</span>
                                 </div>
-                                {% if league.gender or league.days_of_week or league.game_time %}
+                                {% if item.league.gender or item.league.days_of_week or item.league.game_time %}
                                 <div class="league-meta">
-                                    {% if league.gender == "coed" %}<span class="meta-tag meta-coed">Co-ed</span>{% endif %}
-                                    {% if league.gender == "mens" %}<span class="meta-tag meta-mens">Men's</span>{% endif %}
-                                    {% if league.gender == "womens" %}<span class="meta-tag meta-womens">Women's</span>{% endif %}
-                                    {% if league.game_time == "morning" %}<span class="meta-tag meta-morning">Mornings</span>{% endif %}
-                                    {% if league.game_time == "afternoon" %}<span class="meta-tag meta-afternoon">Afternoons</span>{% endif %}
-                                    {% if league.game_time == "evening" %}<span class="meta-tag meta-evening">Evenings</span>{% endif %}
-                                    {% if league.days_of_week %}<span class="meta-tag meta-days">{{ league.get_days_display }}</span>{% endif %}
+                                    {% if item.league.gender == "coed" %}<span class="meta-tag meta-coed">Co-ed</span>{% endif %}
+                                    {% if item.league.gender == "mens" %}<span class="meta-tag meta-mens">Men's</span>{% endif %}
+                                    {% if item.league.gender == "womens" %}<span class="meta-tag meta-womens">Women's</span>{% endif %}
+                                    {% if item.league.game_time == "morning" %}<span class="meta-tag meta-morning">Mornings</span>{% endif %}
+                                    {% if item.league.game_time == "afternoon" %}<span class="meta-tag meta-afternoon">Afternoons</span>{% endif %}
+                                    {% if item.league.game_time == "evening" %}<span class="meta-tag meta-evening">Evenings</span>{% endif %}
+                                    {% if item.league.days_of_week %}<span class="meta-tag meta-days">{{ item.league.get_days_display }}</span>{% endif %}
                                 </div>
                                 {% endif %}
                             </div>
-                            <span class="league-arrow">&rsaquo;</span>
-                        </a>
+                            <span class="league-chevron" id="chevron-{{ item.league.id }}">›</span>
+                        </div>
                         {% if is_officer %}
-                            <a class="league-edit-link" href="{% url 'league_edit' league.id %}">Edit</a>
-                            <form method="post" action="{% url 'league_delete' league.id %}" style="display:inline;" onsubmit="return confirm('Delete &quot;{{ league.name|escapejs }}&quot;? This will also remove all its teams and games.')">
+                            <a class="league-edit-link" href="{% url 'league_edit' item.league.id %}">Edit</a>
+                            <form method="post" action="{% url 'league_delete' item.league.id %}" style="display:inline;" onsubmit="return confirm('Delete &quot;{{ item.league.name|escapejs }}&quot;? This will also remove all its teams and games.')">
                                 {% csrf_token %}
                                 <button type="submit" class="btn-delete-league">Delete</button>
                             </form>
                         {% endif %}
                     </div>
+
+                    <!-- Dropdown team list -->
+                    <div class="league-dropdown" id="league-dropdown-{{ item.league.id }}"
+                         data-current-team="{{ item.current_team_name|escapejs }}"
+                         data-warn="{{ item.warn_disband|yesno:'1,0' }}">
+                        <div class="dropdown-actions">
+                            <a class="btn-create-team" href="{% url 'team_create' item.league.id %}">+ Create Team</a>
+                        </div>
+                        {% if item.team_rows %}
+                        <div class="dropdown-team-list">
+                            {% for row in item.team_rows %}
+                            <div class="dropdown-team-row{% if row.is_member %} is-member{% endif %}">
+                                <div class="dropdown-team-info">
+                                    <div>
+                                        <a class="dropdown-team-name" href="{% url 'team_detail' row.team.id %}">{{ row.team.name }}</a>
+                                        {% if not row.team.is_private %}<span class="badge-public">Public</span>{% endif %}
+                                    </div>
+                                    <div class="dropdown-team-meta">
+                                        {{ row.member_count }} member{{ row.member_count|pluralize }}
+                                        <span style="color:#ddd;margin:0 0.3rem;">·</span>
+                                        {{ row.record.total_w }}-{{ row.record.total_l }}{% if row.record.total_t %}-{{ row.record.total_t }}{% endif %}
+                                    </div>
+                                </div>
+                                <div class="dropdown-team-action">
+                                    {% if is_officer %}
+                                        <a class="btn-xs" href="{% url 'team_edit' row.team.id %}">Edit</a>
+                                    {% elif row.is_member %}
+                                        <span class="muted">Joined</span>
+                                    {% elif row.has_pending_request %}
+                                        <span class="muted">Requested</span>
+                                    {% elif row.team.is_private %}
+                                        <form method="post" action="{% url 'team_join' row.team.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="request">Request to Join</button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{% url 'team_join' row.team.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="join" data-league="{{ item.league.id }}">Join</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="dropdown-empty">No teams in this league yet.</p>
+                        {% endif %}
+                    </div>
+
                 </li>
                 {% endfor %}
             </ul>
@@ -367,6 +562,60 @@
 
 <script>
 (function() {
+    // Accordion toggle — measures actual content height so open and close take the same time
+    var DURATION = 750;
+
+    document.querySelectorAll('.league-row').forEach(function(row) {
+        row.addEventListener('click', function(e) {
+            if (e.target.closest('a') || e.target.closest('button') || e.target.closest('form')) return;
+            var id = row.dataset.league;
+            var dropdown = document.getElementById('league-dropdown-' + id);
+            var chevron = document.getElementById('chevron-' + id);
+
+            if (dropdown.classList.contains('open')) {
+                // Close: snapshot current height, then animate to 0
+                var h = dropdown.scrollHeight;
+                dropdown.style.transition = 'none';
+                dropdown.style.maxHeight = h + 'px';
+                dropdown.style.padding = '0.85rem 1rem 1rem';
+                dropdown.offsetHeight; // force reflow
+                dropdown.style.transition = 'max-height ' + DURATION + 'ms ease, padding ' + DURATION + 'ms ease';
+                dropdown.style.maxHeight = '0';
+                dropdown.style.padding = '0 1rem';
+                dropdown.classList.remove('open');
+                chevron.classList.remove('open');
+            } else {
+                // Open: measure natural height, then animate from 0 to that
+                dropdown.style.transition = 'none';
+                dropdown.style.maxHeight = 'none';
+                dropdown.style.padding = '0.85rem 1rem 1rem';
+                var h = dropdown.scrollHeight;
+                dropdown.style.maxHeight = '0';
+                dropdown.style.padding = '0 1rem';
+                dropdown.offsetHeight; // force reflow
+                dropdown.style.transition = 'max-height ' + DURATION + 'ms ease, padding ' + DURATION + 'ms ease';
+                dropdown.style.maxHeight = h + 'px';
+                dropdown.style.padding = '0.85rem 1rem 1rem';
+                dropdown.classList.add('open');
+                chevron.classList.add('open');
+            }
+        });
+    });
+
+    // Warn disband on Join buttons
+    document.querySelectorAll('button.join').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            var leagueId = btn.dataset.league;
+            var dropdown = document.getElementById('league-dropdown-' + leagueId);
+            if (!dropdown) return;
+            if (dropdown.dataset.warn !== '1') return;
+            var teamName = dropdown.dataset.currentTeam;
+            var msg = 'Joining this team will disband "' + teamName + '" since you are the only member. Continue?';
+            if (!confirm(msg)) e.preventDefault();
+        });
+    });
+
+    // Filter bar
     var activeGender = '';
     var activeDays = new Set();
     var activeTime = '';
@@ -428,4 +677,3 @@
 
 </body>
 </html>
-

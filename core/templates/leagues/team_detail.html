@@ -631,7 +631,6 @@
                     <td class="standings-rank">{{ forloop.counter }}</td>
                     <td>
                         <a href="{% url 'team_detail' rec.team.id %}" style="color:#111;text-decoration:none;">{{ rec.team.name }}</a>
-                        {% if rec.team.id == team.id %}<span style="font-size:0.7rem;color:#888;margin-left:0.35rem;">(you)</span>{% endif %}
                     </td>
                     <td class="num">{{ rec.total_w }}</td>
                     <td class="num">{{ rec.total_l }}</td>
