@@ -347,6 +347,28 @@
 
         .game-row:last-child { border-bottom: none; }
 
+        /* Division details */
+        .division-card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .division-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem 1rem; }
+        .div-item-label { font-size: 0.7rem; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.2rem; }
+        .div-item-value { font-size: 0.88rem; font-weight: 600; color: #111; }
+
+        /* Standings */
+        .standings-table { width: 100%; border-collapse: collapse; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; margin-bottom: 2rem; }
+        .standings-table th { text-align: left; padding: 0.55rem 0.85rem; background: #fafafa; font-size: 0.72rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e5e5e5; }
+        .standings-table th.num, .standings-table td.num { text-align: center; }
+        .standings-table td { padding: 0.65rem 0.85rem; font-size: 0.88rem; border-bottom: 1px solid #f0f0f0; }
+        .standings-table tr:last-child td { border-bottom: none; }
+        .standings-table tr.this-team td { background: #f8f8ff; font-weight: 600; }
+        .standings-rank { color: #aaa; font-size: 0.8rem; width: 24px; }
+        .standings-team-name { flex: 1; }
+
         .game-time {
             min-width: 64px;
             font-size: 0.85rem;
@@ -370,7 +392,8 @@
     <nav class="topbar">
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
-            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
+            <a href="{% url 'my_teams' %}">My Teams</a>
             <a href="{% url 'league_list' %}" class="active">Leagues</a>
             <a href="/messages/">Messages</a>
         </div>
@@ -381,13 +404,15 @@
     </nav>
 
     <main>
-        <p class="back"><a href="{% url 'league_teams' team.league_id %}">← Back to teams</a></p>
-
+        {% if from_my_teams %}
+        <p class="back"><a href="{% url 'my_teams' %}">← Back to My Teams</a></p>
+        {% else %}
         <div class="breadcrumb">
             <a href="{% url 'league_list' %}">Leagues</a> /
             <a href="{% url 'league_teams' team.league_id %}">{{ team.league.name }}</a> /
             {{ team.name }}
         </div>
+        {% endif %}
 
         <div class="page-header">
             <h1 class="page-title">
@@ -398,6 +423,9 @@
                 {{ team.league.name }}
                 &middot; {{ memberships|length }} player{{ memberships|length|pluralize }}
             </p>
+            {% if team.description %}
+            <p style="margin-top:0.6rem;color:#555;font-size:0.9rem;line-height:1.55;">{{ team.description }}</p>
+            {% endif %}
         </div>
 
         {% if messages %}
@@ -537,10 +565,115 @@
                     </div>
                     <div class="game-detail">{{ g.location }}</div>
                 </div>
+                {% if is_officer %}<a class="btn" href="{% url 'game_edit' g.id %}" style="font-size:0.72rem;padding:0.2rem 0.5rem;flex-shrink:0;align-self:center;">Edit</a>{% endif %}
             </div>
             {% endfor %}
         {% else %}
         <p class="empty" style="margin-top:0;">No scheduled games for this team.</p>
+        {% endif %}
+
+        <!-- DIVISION DETAILS -->
+        <div class="section-label" style="margin-top:2rem;">Division Details</div>
+        <div class="division-card">
+            <div class="division-grid">
+                <div>
+                    <div class="div-item-label">League</div>
+                    <div class="div-item-value"><a href="{% url 'league_teams' team.league_id %}" style="color:#111;text-decoration:none;">{{ team.league.name }}</a></div>
+                </div>
+                {% if team.league.location %}
+                <div>
+                    <div class="div-item-label">Location</div>
+                    <div class="div-item-value">{{ team.league.location }}</div>
+                </div>
+                {% endif %}
+                {% if team.league.days_of_week %}
+                <div>
+                    <div class="div-item-label">Days</div>
+                    <div class="div-item-value">{{ team.league.get_days_display }}</div>
+                </div>
+                {% endif %}
+                {% if team.league.game_time %}
+                <div>
+                    <div class="div-item-label">Time</div>
+                    <div class="div-item-value">{{ team.league.get_game_time_display }}</div>
+                </div>
+                {% endif %}
+                {% if team.league.gender %}
+                <div>
+                    <div class="div-item-label">Gender</div>
+                    <div class="div-item-value">{{ team.league.get_gender_display }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% if is_officer %}
+            <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid #f0f0f0;">
+                <a href="{% url 'league_edit' team.league_id %}" style="font-size:0.78rem;color:#555;text-decoration:none;">Edit league details →</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- STANDINGS -->
+        {% if league_standings %}
+        <div class="section-label">League Standings</div>
+        <table class="standings-table">
+            <thead>
+                <tr>
+                    <th style="width:32px;">#</th>
+                    <th>Team</th>
+                    <th class="num">W</th>
+                    <th class="num">L</th>
+                    <th class="num">T</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in league_standings %}
+                <tr {% if rec.team.id == team.id %}class="this-team"{% endif %}>
+                    <td class="standings-rank">{{ forloop.counter }}</td>
+                    <td>
+                        <a href="{% url 'team_detail' rec.team.id %}" style="color:#111;text-decoration:none;">{{ rec.team.name }}</a>
+                        {% if rec.team.id == team.id %}<span style="font-size:0.7rem;color:#888;margin-left:0.35rem;">(you)</span>{% endif %}
+                    </td>
+                    <td class="num">{{ rec.total_w }}</td>
+                    <td class="num">{{ rec.total_l }}</td>
+                    <td class="num">{{ rec.total_t }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        {% if past_games %}
+        <div class="section-label" style="margin-top:2rem;">Past games</div>
+        {% for g in past_games %}
+        <div class="game-row">
+            <div class="game-time">{{ g.start_at|date:"M j" }}<br><span class="muted" style="font-weight:500;">{{ g.start_at|time:"g:i A" }}</span></div>
+            <div class="game-info">
+                <div class="game-matchup">
+                    {{ g.home_team.name }} <span class="vs">vs</span> {{ g.away_team.name }}
+                    {% if g.status == "final" %}
+                        {% if g.home_score is not None and g.away_score is not None %}
+                            <span style="margin-left:0.4rem;font-weight:700;color:#111;">{{ g.home_score }}–{{ g.away_score }}</span>
+                            {% if g.home_team_id == team.id %}
+                                {% if g.home_score > g.away_score %}<span class="tag tag-home" style="background:#dcfce7;color:#166534;">W</span>
+                                {% elif g.away_score > g.home_score %}<span class="tag tag-away" style="background:#fee2e2;color:#b91c1c;">L</span>
+                                {% else %}<span class="tag" style="background:#f5f5f5;color:#555;">T</span>{% endif %}
+                            {% else %}
+                                {% if g.away_score > g.home_score %}<span class="tag tag-home" style="background:#dcfce7;color:#166534;">W</span>
+                                {% elif g.home_score > g.away_score %}<span class="tag tag-away" style="background:#fee2e2;color:#b91c1c;">L</span>
+                                {% else %}<span class="tag" style="background:#f5f5f5;color:#555;">T</span>{% endif %}
+                            {% endif %}
+                        {% else %}
+                            <span class="muted" style="margin-left:0.4rem;font-size:0.78rem;">Final</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="margin-left:0.4rem;font-size:0.72rem;color:#f59e0b;font-weight:600;">Needs score</span>
+                    {% endif %}
+                </div>
+                <div class="game-detail">{{ g.location }}</div>
+            </div>
+            {% if is_officer %}<a class="btn" href="{% url 'game_edit' g.id %}" style="font-size:0.72rem;padding:0.2rem 0.5rem;flex-shrink:0;align-self:center;">Edit</a>{% endif %}
+        </div>
+        {% endfor %}
         {% endif %}
     </main>
 
@@ -558,4 +691,3 @@
 {% endif %}
 </body>
 </html>
-

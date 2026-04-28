@@ -77,9 +77,10 @@ class TeamForm(forms.ModelForm):
 
     class Meta:
         model = Team
-        fields = ["name"]
+        fields = ["name", "description", "logo"]
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "Team name"}),
+            "description": forms.Textarea(attrs={"placeholder": "Optional bio or description", "rows": 3}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -96,12 +97,48 @@ class TeamForm(forms.ModelForm):
 
 
 class LeagueForm(forms.ModelForm):
+    days_of_week = forms.MultipleChoiceField(
+        choices=League.DAY_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label="Days of week",
+    )
+
     class Meta:
         model = League
-        fields = ["name", "description"]
+        fields = ["name", "description", "gender", "game_time", "location"]
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "League name"}),
             "description": forms.Textarea(attrs={"placeholder": "Optional description", "rows": 3}),
+            "location": forms.TextInput(attrs={"placeholder": "e.g. AFC Gymnasium, Court 3"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and self.instance.days_of_week:
+            self.fields["days_of_week"].initial = self.instance.days_of_week.split(",")
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.days_of_week = ",".join(self.cleaned_data.get("days_of_week", []))
+        if commit:
+            instance.save()
+        return instance
+
+
+class TeamRecordForm(forms.ModelForm):
+    class Meta:
+        model = Team
+        fields = ["wins_adj", "losses_adj", "ties_adj"]
+        labels = {
+            "wins_adj": "Win adjustments",
+            "losses_adj": "Loss adjustments",
+            "ties_adj": "Tie adjustments",
+        }
+        widgets = {
+            "wins_adj": forms.NumberInput(attrs={"min": -99, "max": 99, "style": "width:80px"}),
+            "losses_adj": forms.NumberInput(attrs={"min": -99, "max": 99, "style": "width:80px"}),
+            "ties_adj": forms.NumberInput(attrs={"min": -99, "max": 99, "style": "width:80px"}),
         }
 
 

@@ -11,7 +11,8 @@
         p { color: #777; margin-bottom: 1rem; }
         .field { margin-bottom: 0.9rem; }
         label { display: block; font-size: 0.85rem; color: #555; margin-bottom: 0.35rem; }
-        input[type="text"], select { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #ddd; border-radius: 6px; }
+        input[type="text"], select, textarea { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; resize: vertical; }
+        textarea { min-height: 80px; }
         input[type="checkbox"] { width: auto; margin-right: 0.4rem; }
         ul.errorlist { margin: 0.2rem 0 0.4rem; padding-left: 1rem; color: #b91c1c; font-size: 0.8rem; }
         .actions { display: flex; gap: 0.6rem; margin-top: 1rem; }
@@ -27,7 +28,7 @@
         <p class="back"><a href="{% url 'league_teams' league.id %}">← Back to teams</a></p>
         <h1>{% if mode == "edit" %}Edit Team{% else %}Create Team{% endif %}</h1>
         <p>{{ league.name }}</p>
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {% for field in form %}
             <div class="field">

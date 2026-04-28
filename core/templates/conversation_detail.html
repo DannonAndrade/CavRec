@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ team.name }} — Messages — CavRec</title>
+    <title>{% if is_dm %}{{ other_user.profile.display_name|default:other_user.username }}{% else %}{{ team.name }}{% endif %} — Messages — CavRec</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -409,6 +409,7 @@
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
             <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% url 'my_teams' %}">My Teams</a>
             <a href="{% url 'league_list' %}">Leagues</a>
             <a href="/messages/" class="active">Messages</a>
         </div>
@@ -422,19 +423,33 @@
 
         <div class="chat-header">
             <a class="chat-header-back" href="/messages/">← Messages</a>
-            <div class="chat-header-icon">{{ team.name|make_list|first|upper }}</div>
-            <div class="chat-header-info">
-                <div class="chat-header-name">{{ team.name }}</div>
-                <div class="chat-header-league">{{ team.league.name }}</div>
-            </div>
-            <button class="roster-btn" id="roster-btn" title="Team members">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-            </button>
+            {% if is_dm %}
+                {% if other_user.profile.avatar %}
+                    <img class="chat-header-icon" src="{{ other_user.profile.avatar.url }}" alt="" style="border-radius:50%;object-fit:cover;">
+                {% else %}
+                    <div class="chat-header-icon" style="border-radius:50%;">{{ other_user.username|make_list|first|upper }}</div>
+                {% endif %}
+                <div class="chat-header-info">
+                    <div class="chat-header-name">{{ other_user.profile.display_name|default:other_user.username }}</div>
+                    {% if other_user.profile.display_name %}
+                    <div class="chat-header-league">@{{ other_user.username }}</div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="chat-header-icon">{{ team.name|make_list|first|upper }}</div>
+                <div class="chat-header-info">
+                    <div class="chat-header-name">{{ team.name }}</div>
+                    <div class="chat-header-league">{{ team.league.name }}</div>
+                </div>
+                <button class="roster-btn" id="roster-btn" title="Team members">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </button>
+            {% endif %}
         </div>
 
         <div class="messages-area" id="messages-area">
@@ -482,7 +497,7 @@
             <form method="post" id="msg-form">
                 {% csrf_token %}
                 <div class="reply-inner">
-                    <textarea name="body" id="msg-input" placeholder="Message {{ team.name }}…" rows="1" required></textarea>
+                    <textarea name="body" id="msg-input" placeholder="{% if is_dm %}Message {{ other_user.profile.display_name|default:other_user.username }}…{% else %}Message {{ team.name }}…{% endif %}" rows="1" required></textarea>
                     <button type="submit" class="btn-send">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="22" y1="2" x2="11" y2="13"/>
@@ -495,6 +510,7 @@
 
     </div>
 
+    {% if not is_dm %}
     <!-- Roster overlay + drawer -->
     <div class="drawer-overlay" id="drawer-overlay"></div>
     <div class="roster-drawer" id="roster-drawer">
@@ -527,28 +543,28 @@
             {% endfor %}
         </div>
     </div>
+    {% endif %}
 
     <script>
-        // Auto-scroll to bottom on load
         const area = document.getElementById('messages-area');
         area.scrollTop = area.scrollHeight;
 
-        // Auto-resize textarea
         const ta = document.getElementById('msg-input');
         ta.addEventListener('input', function() {
             this.style.height = 'auto';
             this.style.height = Math.min(this.scrollHeight, 120) + 'px';
         });
 
-        // Submit on Enter (not Shift+Enter)
         ta.addEventListener('keydown', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 if (this.value.trim()) document.getElementById('msg-form').submit();
             }
         });
+    </script>
 
-        // Roster drawer
+    {% if not is_dm %}
+    <script>
         const drawer = document.getElementById('roster-drawer');
         const overlay = document.getElementById('drawer-overlay');
         document.getElementById('roster-btn').addEventListener('click', function() {
@@ -562,6 +578,7 @@
         document.getElementById('drawer-close').addEventListener('click', closeDrawer);
         overlay.addEventListener('click', closeDrawer);
     </script>
+    {% endif %}
 
 </body>
 </html>

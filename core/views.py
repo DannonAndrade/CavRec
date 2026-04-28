@@ -9,7 +9,7 @@ from django.db.models import Q, Count
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm, ProfileInfoForm, LeagueForm
+from .forms import UploadForm, AvatarForm, ChangeUserRoleForm, TeamForm, GameForm, ProfileInfoForm, LeagueForm, TeamRecordForm
 from .models import UploadedFile, UserProfile
 
 from .models import Conversation, Message, Game, TeamMembership, League, Team, TeamJoinRequest
@@ -64,6 +64,19 @@ def file_list(request):
 def get_or_create_conversation(user1, user2):
     """Find or create a conversation between 2 users."""
     conv = Conversation.objects.filter(participants=user1).filter(participants=user2).first()
+    if conv is None:
+        conv = Conversation.objects.create()
+        conv.participants.add(user1, user2)
+    return conv
+
+
+def get_or_create_dm(user1, user2):
+    """Find or create a DM (no team) conversation between 2 users."""
+    conv = (
+        Conversation.objects.filter(team=None, participants=user1)
+        .filter(participants=user2)
+        .first()
+    )
     if conv is None:
         conv = Conversation.objects.create()
         conv.participants.add(user1, user2)
@@ -203,7 +216,7 @@ def league_list(request):
 def league_teams(request, league_id):
     """Browse teams in one league; join adds a TeamMembership for the current user."""
     league = get_object_or_404(League, pk=league_id)
-    teams = (
+    teams = list(
         Team.objects.filter(league=league)
         .annotate(member_count=Count("memberships", distinct=True))
         .order_by("name")
@@ -221,12 +234,48 @@ def league_teams(request, league_id):
             ).values_list("team_id", flat=True)
         )
 
+    # Compute standings from final games
+    team_id_set = {t.id for t in teams}
+    records = {t.id: {"team": t, "w": 0, "l": 0, "t": 0} for t in teams}
+    final_games = (
+        Game.objects.filter(status="final")
+        .filter(Q(home_team__league=league) | Q(away_team__league=league))
+        .values("home_team_id", "away_team_id", "home_score", "away_score")
+    )
+    for g in final_games:
+        h, a = g["home_team_id"], g["away_team_id"]
+        if h not in team_id_set or a not in team_id_set:
+            continue
+        hs, as_ = g["home_score"], g["away_score"]
+        if hs is None or as_ is None:
+            continue
+        if hs > as_:
+            records[h]["w"] += 1
+            records[a]["l"] += 1
+        elif as_ > hs:
+            records[a]["w"] += 1
+            records[h]["l"] += 1
+        else:
+            records[h]["t"] += 1
+            records[a]["t"] += 1
+
+    for rec in records.values():
+        rec["total_w"] = rec["w"] + rec["team"].wins_adj
+        rec["total_l"] = rec["l"] + rec["team"].losses_adj
+        rec["total_t"] = rec["t"] + rec["team"].ties_adj
+
+    standings = sorted(
+        records.values(),
+        key=lambda r: (-r["total_w"], r["total_l"], r["team"].name),
+    )
+
     team_rows = [
         {
             "team": t,
             "member_count": t.member_count,
             "is_member": t.id == user_team_id_in_league,
             "has_pending_request": t.id in pending_request_team_ids,
+            "record": records[t.id],
         }
         for t in teams
     ]
@@ -244,6 +293,7 @@ def league_teams(request, league_id):
         {
             "league": league,
             "team_rows": team_rows,
+            "standings": standings,
             "is_officer": is_officer(request.user),
             "warn_disband": warn_disband,
             "current_team_name": current_team_name,
@@ -290,6 +340,52 @@ def team_detail(request, team_id):
         user_join_request = TeamJoinRequest.objects.filter(
             user=request.user, team=team
         ).first()
+    past_games = (
+        Game.objects.filter(Q(home_team=team) | Q(away_team=team))
+        .filter(Q(status="final") | Q(start_at__lt=now))
+        .select_related("home_team", "away_team")
+        .order_by("-start_at")[:15]
+    )
+
+    # Compute league standings for this team's league
+    league_teams_qs = list(
+        Team.objects.filter(league=team.league)
+        .annotate(member_count=Count("memberships", distinct=True))
+    )
+    lg_team_ids = {t.id for t in league_teams_qs}
+    lg_records = {t.id: {"team": t, "w": 0, "l": 0, "t": 0} for t in league_teams_qs}
+    lg_final_games = (
+        Game.objects.filter(status="final")
+        .filter(Q(home_team__league=team.league) | Q(away_team__league=team.league))
+        .values("home_team_id", "away_team_id", "home_score", "away_score")
+    )
+    for g in lg_final_games:
+        h, a = g["home_team_id"], g["away_team_id"]
+        if h not in lg_team_ids or a not in lg_team_ids:
+            continue
+        hs, as_ = g["home_score"], g["away_score"]
+        if hs is None or as_ is None:
+            continue
+        if hs > as_:
+            lg_records[h]["w"] += 1
+            lg_records[a]["l"] += 1
+        elif as_ > hs:
+            lg_records[a]["w"] += 1
+            lg_records[h]["l"] += 1
+        else:
+            lg_records[h]["t"] += 1
+            lg_records[a]["t"] += 1
+    for rec in lg_records.values():
+        rec["total_w"] = rec["w"] + rec["team"].wins_adj
+        rec["total_l"] = rec["l"] + rec["team"].losses_adj
+        rec["total_t"] = rec["t"] + rec["team"].ties_adj
+    league_standings = sorted(
+        lg_records.values(),
+        key=lambda r: (-r["total_w"], r["total_l"], r["team"].name),
+    )
+    team_rank = next((i + 1 for i, r in enumerate(league_standings) if r["team"].id == team.id), None)
+    team_record = lg_records.get(team.id)
+
     team_conv = Conversation.objects.filter(team=team).first()
     warn_disband = False
     current_team_name = ""
@@ -314,9 +410,14 @@ def team_detail(request, team_id):
             "upcoming_games": upcoming_games,
             "pending_requests": pending_requests,
             "user_join_request": user_join_request,
+            "past_games": past_games,
             "team_conv": team_conv,
             "warn_disband": warn_disband,
             "current_team_name": current_team_name,
+            "league_standings": league_standings,
+            "team_rank": team_rank,
+            "team_record": team_record,
+            "from_my_teams": request.GET.get("from") == "my-teams",
         },
     )
 
@@ -426,10 +527,40 @@ def league_delete(request, league_id):
 
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
+def my_teams(request):
+    """My Teams page — shows user's teams with logo, captain, etc."""
+    if is_officer(request.user):
+        return redirect('league_list')
+    memberships = (
+        TeamMembership.objects.filter(user=request.user)
+        .select_related('team', 'team__league')
+        .order_by('team__league__name', 'team__name')
+    )
+    team_data = []
+    for m in memberships:
+        captain_mem = (
+            TeamMembership.objects.filter(team=m.team, is_captain=True)
+            .select_related('user', 'user__profile')
+            .first()
+        )
+        team_data.append({
+            'membership': m,
+            'team': m.team,
+            'is_captain': m.is_captain,
+            'captain': captain_mem.user if captain_mem else None,
+        })
+    return render(request, 'my_teams.html', {
+        'team_data': team_data,
+        'is_officer': False,
+    })
+
+
+@login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def team_create(request, league_id):
     league = get_object_or_404(League, pk=league_id)
     if request.method == "POST":
-        form = TeamForm(request.POST)
+        form = TeamForm(request.POST, request.FILES)
         if form.is_valid():
             team = form.save(commit=False)
             team.league = league
@@ -465,7 +596,7 @@ def team_edit(request, team_id):
     if not can_manage_team(request.user, team):
         return redirect("team_detail", team_id=team.id)
     if request.method == "POST":
-        form = TeamForm(request.POST, instance=team)
+        form = TeamForm(request.POST, request.FILES, instance=team)
         if form.is_valid():
             form.save()
             return redirect("league_teams", league_id=team.league_id)
@@ -598,7 +729,7 @@ def profile(request):
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_list(request):
-    """Team group chats for the current user."""
+    """Team group chats and DMs for the current user."""
     memberships = (
         TeamMembership.objects.filter(user=request.user)
         .select_related('team', 'team__league')
@@ -613,18 +744,46 @@ def conversation_list(request):
             'conversation': conv,
             'last_message': last_msg,
         })
-    return render(request, 'conversation_list.html', {'team_chats': team_chats})
+
+    dm_convs = (
+        Conversation.objects.filter(team=None, participants=request.user)
+        .order_by('-updated_at')
+    )
+    dms = []
+    for conv in dm_convs:
+        other = conv.participants.exclude(pk=request.user.pk).select_related('profile').first()
+        last_msg = conv.messages.select_related('sender', 'sender__profile').order_by('-sent_at').first()
+        dms.append({'conversation': conv, 'other_user': other, 'last_message': last_msg})
+
+    return render(request, 'conversation_list.html', {
+        'team_chats': team_chats,
+        'dms': dms,
+        'is_officer': is_officer(request.user),
+    })
 
 
 @login_required
 @user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_detail(request, pk):
-    """Team group chat."""
+    """Team group chat or DM."""
     conversation = get_object_or_404(Conversation, pk=pk)
-    if not conversation.team:
-        return redirect('conversation_list')
-    if not TeamMembership.objects.filter(user=request.user, team=conversation.team).exists():
-        return redirect('conversation_list')
+
+    if conversation.team:
+        if not TeamMembership.objects.filter(user=request.user, team=conversation.team).exists():
+            return redirect('conversation_list')
+        is_dm = False
+        other_user = None
+        members = (
+            TeamMembership.objects.filter(team=conversation.team)
+            .select_related('user', 'user__profile')
+            .order_by('-is_captain', 'user__username')
+        )
+    else:
+        if not conversation.participants.filter(pk=request.user.pk).exists():
+            return redirect('conversation_list')
+        is_dm = True
+        other_user = conversation.participants.exclude(pk=request.user.pk).select_related('profile').first()
+        members = []
 
     if request.method == 'POST':
         form = MessageForm(request.POST)
@@ -643,20 +802,15 @@ def conversation_detail(request, pk):
         .select_related('sender', 'sender__profile')
         .order_by('sent_at')
     )
-    # Tag each message so the template knows whether to show the sender header
     for i, msg in enumerate(raw_msgs):
         prev = raw_msgs[i - 1] if i > 0 else None
         msg.is_first_in_group = (prev is None or prev.sender_id != msg.sender_id)
 
-    members = (
-        TeamMembership.objects.filter(team=conversation.team)
-        .select_related('user', 'user__profile')
-        .order_by('-is_captain', 'user__username')
-    )
-
     return render(request, 'conversation_detail.html', {
         'conversation': conversation,
         'team': conversation.team,
+        'is_dm': is_dm,
+        'other_user': other_user,
         'messages': raw_msgs,
         'form': form,
         'members': members,
@@ -664,8 +818,25 @@ def conversation_detail(request, pk):
 
 
 @login_required
+@user_passes_test(not_user_admin, login_url='/user-admin/')
 def conversation_create(request):
-    return redirect('conversation_list')
+    """Officer-only: pick a user to start a DM."""
+    if not is_officer(request.user):
+        return redirect('conversation_list')
+    if request.method == 'POST':
+        user_id = request.POST.get('user_id')
+        if user_id:
+            target = get_object_or_404(User, pk=user_id)
+            conv = get_or_create_dm(request.user, target)
+            return redirect('conversation_detail', pk=conv.pk)
+        return redirect('conversation_list')
+    users = (
+        User.objects.exclude(pk=request.user.pk)
+        .exclude(profile__role='admin')
+        .select_related('profile')
+        .order_by('username')
+    )
+    return render(request, 'conversation_create.html', {'users': users})
 
 
 @login_required
@@ -763,6 +934,52 @@ def team_kick(request, team_id, user_id):
     membership.delete()
     messages.success(request, f"Removed {kicked_username} from the team.")
     return redirect("team_detail", team_id=team_id)
+
+
+@login_required
+@user_passes_test(is_officer, login_url='/')
+def team_record_edit(request, team_id):
+    """Officer: manually adjust a team's W/L/T record."""
+    team = get_object_or_404(Team.objects.select_related("league"), pk=team_id)
+    if request.method == "POST":
+        form = TeamRecordForm(request.POST, instance=team)
+        if form.is_valid():
+            form.save()
+            return redirect("league_teams", league_id=team.league_id)
+    else:
+        form = TeamRecordForm(instance=team)
+
+    now = timezone.now()
+    final_games = (
+        Game.objects.filter(Q(home_team=team) | Q(away_team=team), status="final")
+        .values("home_team_id", "away_team_id", "home_score", "away_score")
+    )
+    w = l = t = 0
+    for g in final_games:
+        hs, as_ = g["home_score"], g["away_score"]
+        if hs is None or as_ is None:
+            continue
+        if g["home_team_id"] == team.id:
+            if hs > as_:
+                w += 1
+            elif as_ > hs:
+                l += 1
+            else:
+                t += 1
+        else:
+            if as_ > hs:
+                w += 1
+            elif hs > as_:
+                l += 1
+            else:
+                t += 1
+    return render(request, "leagues/team_record_form.html", {
+        "team": team,
+        "form": form,
+        "computed_w": w,
+        "computed_l": l,
+        "computed_t": t,
+    })
 
 
 @login_required

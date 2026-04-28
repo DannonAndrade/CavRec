@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Teams — CavRec</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #111; min-height: 100vh; }
+
+        nav.topbar { border-bottom: 1px solid #e5e5e5; padding: 0 2rem; display: flex; align-items: center; height: 56px; background: #fff; position: sticky; top: 0; z-index: 10; }
+        .topbar-brand { font-weight: 800; font-size: 1.05rem; color: #111; text-decoration: none; margin-right: 2.5rem; letter-spacing: -0.02em; }
+        .topbar-links { display: flex; gap: 0.25rem; flex: 1; }
+        .topbar-links a { text-decoration: none; color: #555; font-size: 0.875rem; padding: 0.4rem 0.75rem; border-radius: 6px; transition: background 0.15s, color 0.15s; }
+        .topbar-links a:hover { background: #f5f5f5; color: #111; }
+        .topbar-links a.active { color: #111; font-weight: 600; }
+        .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
+        .topbar-right a { text-decoration: none; color: #555; font-size: 0.875rem; }
+        .topbar-right a:hover { color: #111; }
+        .topbar-user { width: 32px; height: 32px; border-radius: 50%; background: #e8e8e8; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; color: #666; }
+
+        main { max-width: 680px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+        .page-header { margin-bottom: 2rem; }
+        .page-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.25rem; }
+        .page-subtitle { color: #888; font-size: 0.875rem; }
+
+        .team-grid { display: flex; flex-direction: column; gap: 0.65rem; }
+
+        .team-card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+            text-decoration: none;
+            color: #111;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: border-color 0.12s, box-shadow 0.12s;
+        }
+        .team-card:hover { border-color: #bbb; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        .team-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f0f0f0;
+        }
+        .team-logo-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #111;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .team-info { flex: 1; min-width: 0; }
+        .team-name { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
+        .team-league { font-size: 0.78rem; color: #888; margin-bottom: 0.3rem; }
+        .team-captain { font-size: 0.78rem; color: #555; display: flex; align-items: center; gap: 0.3rem; }
+        .captain-crown { display: inline-flex; align-items: center; flex-shrink: 0; }
+        .team-arrow { color: #ccc; font-size: 0.9rem; flex-shrink: 0; }
+
+        .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+        }
+        .empty h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .empty p { color: #888; font-size: 0.875rem; margin-bottom: 1.1rem; }
+        .btn-browse { display: inline-block; background: #111; color: #fff; border-radius: 7px; padding: 0.55rem 1.3rem; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+        .btn-browse:hover { background: #333; }
+
+        @media (max-width: 600px) {
+            nav.topbar { padding: 0 1rem; }
+            main { padding: 1.5rem 1rem 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="topbar">
+    <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
+    <div class="topbar-links">
+        <a href="{% url 'my_schedule' %}">Schedule</a>
+        <a href="{% url 'my_teams' %}" class="active">My Teams</a>
+        <a href="{% url 'league_list' %}">Leagues</a>
+        <a href="/messages/">Messages</a>
+    </div>
+    <div class="topbar-right">
+        <a href="/accounts/logout/">Log out</a>
+        <a class="topbar-user" href="/profile/">{{ user.username|make_list|first|upper }}</a>
+    </div>
+</nav>
+
+<main>
+    <div class="page-header">
+        <h1 class="page-title">My Teams</h1>
+        <p class="page-subtitle">Teams you're currently on</p>
+    </div>
+
+    {% if team_data %}
+    <div class="team-grid">
+        {% for entry in team_data %}
+        <a class="team-card" href="{% url 'team_detail' entry.team.id %}?from=my-teams">
+            {% if entry.team.logo %}
+                <img class="team-logo" src="{{ entry.team.logo.url }}" alt="{{ entry.team.name }}">
+            {% else %}
+                <div class="team-logo-placeholder">{{ entry.team.name|make_list|first|upper }}</div>
+            {% endif %}
+            <div class="team-info">
+                <div class="team-name">{{ entry.team.name }}</div>
+                <div class="team-league">{{ entry.team.league.name }}</div>
+                {% if entry.captain %}
+                <div class="team-captain">
+                    <span class="captain-crown" title="Team Captain">
+                        <svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M0.5 8.5h12M0.5 8.5L2 3l3 2.5L6.5 0.5 8 5.5l3-2.5 1.5 5.5" stroke="#c0c0c0" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span>{{ entry.captain.profile.display_name|default:entry.captain.username }}</span>
+                    {% if entry.is_captain %}<span style="color:#aaa;">You</span>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <span class="team-arrow">&rsaquo;</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <h3>You're not on any teams yet</h3>
+        <p>Browse leagues to find and join a team.</p>
+        <a class="btn-browse" href="{% url 'league_list' %}">Browse leagues</a>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

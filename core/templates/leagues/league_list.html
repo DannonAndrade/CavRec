@@ -186,6 +186,78 @@
         }
         .btn-delete-league:hover { color: #b91c1c; }
 
+        /* Filter bar */
+        .filter-bar {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            min-width: 48px;
+            flex-shrink: 0;
+        }
+
+        .filter-pill {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            background: #fff;
+            font-size: 0.78rem;
+            color: #555;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s;
+        }
+
+        .filter-pill:hover { border-color: #bbb; color: #111; }
+        .filter-pill.active { background: #111; color: #fff; border-color: #111; }
+
+        .league-meta {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-top: 0.2rem;
+        }
+
+        .meta-tag {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .meta-coed    { background: #e0f2fe; color: #0369a1; }
+        .meta-mens    { background: #dbeafe; color: #1e40af; }
+        .meta-womens  { background: #fce7f3; color: #9d174d; }
+        .meta-morning { background: #fef9c3; color: #854d0e; }
+        .meta-afternoon { background: #ffedd5; color: #9a3412; }
+        .meta-evening { background: #ede9fe; color: #5b21b6; }
+        .meta-days    { background: #f0fdf4; color: #166534; }
+
+        .no-results {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
             main { padding: 1.5rem 1rem 4rem; }
@@ -197,7 +269,8 @@
     <nav class="topbar">
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
-            <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
+            <a href="{% url 'my_teams' %}">My Teams</a>
             <a href="{% url 'league_list' %}" class="active">Leagues</a>
             <a href="/messages/">Messages</a>
         </div>
@@ -219,14 +292,60 @@
         </div>
         {% endif %}
 
+        <!-- Filter bar -->
+        <div class="filter-bar" style="margin-top:1.25rem;">
+            <div class="filter-row">
+                <span class="filter-label">Gender</span>
+                <span class="filter-pill active" data-filter="gender" data-val="">All</span>
+                <span class="filter-pill" data-filter="gender" data-val="coed">Co-ed</span>
+                <span class="filter-pill" data-filter="gender" data-val="mens">Men's</span>
+                <span class="filter-pill" data-filter="gender" data-val="womens">Women's</span>
+            </div>
+            <div class="filter-row">
+                <span class="filter-label">Days</span>
+                <span class="filter-pill" data-filter="day" data-val="Mon">Mon</span>
+                <span class="filter-pill" data-filter="day" data-val="Tue">Tue</span>
+                <span class="filter-pill" data-filter="day" data-val="Wed">Wed</span>
+                <span class="filter-pill" data-filter="day" data-val="Thu">Thu</span>
+                <span class="filter-pill" data-filter="day" data-val="Fri">Fri</span>
+                <span class="filter-pill" data-filter="day" data-val="Sat">Sat</span>
+                <span class="filter-pill" data-filter="day" data-val="Sun">Sun</span>
+            </div>
+            <div class="filter-row">
+                <span class="filter-label">Time</span>
+                <span class="filter-pill active" data-filter="time" data-val="">Any</span>
+                <span class="filter-pill" data-filter="time" data-val="morning">Morning</span>
+                <span class="filter-pill" data-filter="time" data-val="afternoon">Afternoon</span>
+                <span class="filter-pill" data-filter="time" data-val="evening">Evening</span>
+            </div>
+        </div>
+
         {% if leagues %}
-            <ul class="league-list" style="margin-top:1.25rem;">
+            <ul class="league-list" id="league-list">
                 {% for league in leagues %}
-                <li>
+                <li class="league-list-item"
+                    data-gender="{{ league.gender }}"
+                    data-days="{{ league.days_of_week }}"
+                    data-time="{{ league.game_time }}">
                     <div class="league-row">
                         <a class="league-row-link" href="{% url 'league_teams' league.id %}">
-                            <span class="league-name">{{ league.name }}</span>
-                            <span class="league-count">{{ league.team_count }} team{{ league.team_count|pluralize }}</span>
+                            <div style="flex:1;min-width:0;">
+                                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                                    <span class="league-name">{{ league.name }}</span>
+                                    <span class="league-count">{{ league.team_count }} team{{ league.team_count|pluralize }}</span>
+                                </div>
+                                {% if league.gender or league.days_of_week or league.game_time %}
+                                <div class="league-meta">
+                                    {% if league.gender == "coed" %}<span class="meta-tag meta-coed">Co-ed</span>{% endif %}
+                                    {% if league.gender == "mens" %}<span class="meta-tag meta-mens">Men's</span>{% endif %}
+                                    {% if league.gender == "womens" %}<span class="meta-tag meta-womens">Women's</span>{% endif %}
+                                    {% if league.game_time == "morning" %}<span class="meta-tag meta-morning">Mornings</span>{% endif %}
+                                    {% if league.game_time == "afternoon" %}<span class="meta-tag meta-afternoon">Afternoons</span>{% endif %}
+                                    {% if league.game_time == "evening" %}<span class="meta-tag meta-evening">Evenings</span>{% endif %}
+                                    {% if league.days_of_week %}<span class="meta-tag meta-days">{{ league.get_days_display }}</span>{% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
                             <span class="league-arrow">&rsaquo;</span>
                         </a>
                         {% if is_officer %}
@@ -240,10 +359,72 @@
                 </li>
                 {% endfor %}
             </ul>
+            <p class="no-results" id="no-results" style="display:none;">No leagues match your filters.</p>
         {% else %}
             <p class="empty">No leagues yet.{% if is_officer %} Create one above.{% endif %}</p>
         {% endif %}
     </main>
+
+<script>
+(function() {
+    var activeGender = '';
+    var activeDays = new Set();
+    var activeTime = '';
+
+    function applyFilters() {
+        var items = document.querySelectorAll('.league-list-item');
+        var visible = 0;
+        items.forEach(function(item) {
+            var g = item.dataset.gender || '';
+            var d = item.dataset.days || '';
+            var t = item.dataset.time || '';
+            var show = true;
+
+            if (activeGender && g !== activeGender) show = false;
+
+            if (activeDays.size > 0) {
+                var dArr = d ? d.split(',') : [];
+                var hasDay = false;
+                activeDays.forEach(function(day) { if (dArr.indexOf(day) !== -1) hasDay = true; });
+                if (!hasDay) show = false;
+            }
+
+            if (activeTime && t !== activeTime) show = false;
+
+            item.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        var nr = document.getElementById('no-results');
+        if (nr) nr.style.display = (visible === 0) ? '' : 'none';
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(function(pill) {
+        pill.addEventListener('click', function() {
+            var filter = this.dataset.filter;
+            var val = this.dataset.val;
+
+            if (filter === 'gender') {
+                document.querySelectorAll('[data-filter="gender"]').forEach(function(p) { p.classList.remove('active'); });
+                this.classList.add('active');
+                activeGender = val;
+            } else if (filter === 'time') {
+                document.querySelectorAll('[data-filter="time"]').forEach(function(p) { p.classList.remove('active'); });
+                this.classList.add('active');
+                activeTime = val;
+            } else if (filter === 'day') {
+                if (activeDays.has(val)) {
+                    activeDays.delete(val);
+                    this.classList.remove('active');
+                } else {
+                    activeDays.add(val);
+                    this.classList.add('active');
+                }
+            }
+            applyFilters();
+        });
+    });
+})();
+</script>
 
 </body>
 </html>

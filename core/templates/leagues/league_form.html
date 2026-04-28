@@ -10,9 +10,15 @@
         h1 { font-size: 1.35rem; margin-bottom: 1.25rem; }
         .field { margin-bottom: 0.9rem; }
         label { display: block; font-size: 0.85rem; color: #555; margin-bottom: 0.35rem; }
-        input[type="text"], textarea { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; }
+        input[type="text"], textarea, select { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; }
         textarea { resize: vertical; }
+        select { background: #fff; }
         ul.errorlist { margin: 0.2rem 0 0.4rem; padding-left: 1rem; color: #b91c1c; font-size: 0.8rem; }
+        .day-checkboxes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem; }
+        .day-checkboxes li { list-style: none; }
+        .day-checkboxes label { display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; color: #333; cursor: pointer; padding: 0.25rem 0.55rem; border: 1px solid #ddd; border-radius: 20px; }
+        .day-checkboxes input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+        .day-checkboxes label:has(input:checked) { background: #111; color: #fff; border-color: #111; }
         .actions { display: flex; gap: 0.6rem; margin-top: 1.25rem; align-items: center; }
         .btn { border: 1px solid #ddd; border-radius: 6px; padding: 0.45rem 0.9rem; text-decoration: none; color: #111; background: #fff; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
         .btn.primary { background: #111; color: #fff; border-color: #111; }
@@ -32,7 +38,15 @@
             {% for field in form %}
             <div class="field">
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
+                {% if field.html_name == "days_of_week" %}
+                    <ul class="day-checkboxes">
+                        {% for cb in field %}
+                        <li>{{ cb }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    {{ field }}
+                {% endif %}
                 {{ field.errors }}
             </div>
             {% endfor %}

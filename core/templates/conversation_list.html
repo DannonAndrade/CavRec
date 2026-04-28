@@ -150,6 +150,54 @@
             text-underline-offset: 3px;
         }
 
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .section-header:first-child { margin-top: 0; }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #aaa;
+        }
+
+        .btn-new-msg {
+            display: inline-block;
+            background: #111;
+            color: #fff;
+            border-radius: 6px;
+            padding: 0.3rem 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-new-msg:hover { background: #333; }
+
+        .dm-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #666;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .dm-icon img { width: 100%; height: 100%; object-fit: cover; }
+
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
             main { padding: 1.5rem 1rem 4rem; }
@@ -162,6 +210,7 @@
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
             <a href="{% url 'my_schedule' %}">Schedule</a>
+            <a href="{% url 'my_teams' %}">My Teams</a>
             <a href="{% url 'league_list' %}">Leagues</a>
             <a href="/messages/" class="active">Messages</a>
         </div>
@@ -173,6 +222,51 @@
 
     <main>
         <h1 class="page-title">Messages</h1>
+
+        {% if is_officer %}
+        <div class="section-header">
+            <span class="section-label">Direct Messages</span>
+            <a class="btn-new-msg" href="{% url 'conversation_create' %}">+ New Message</a>
+        </div>
+        {% if dms %}
+        <div class="chat-list">
+            {% for item in dms %}
+            <a class="chat-item" href="{% url 'conversation_detail' pk=item.conversation.pk %}">
+                <div class="dm-icon">
+                    {% if item.other_user.profile.avatar %}
+                        <img src="{{ item.other_user.profile.avatar.url }}" alt="">
+                    {% else %}
+                        {{ item.other_user.username|make_list|first|upper }}
+                    {% endif %}
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">{{ item.other_user.profile.display_name|default:item.other_user.username }}</div>
+                    <div class="chat-preview">
+                        {% if item.last_message %}
+                            {% with s=item.last_message.sender %}
+                                <strong>{{ s.profile.display_name|default:s.username }}</strong>: {{ item.last_message.body|truncatechars:50 }}
+                            {% endwith %}
+                        {% else %}
+                            No messages yet
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="chat-meta">
+                    {% if item.last_message %}
+                    <span class="chat-time">{{ item.last_message.sent_at|timesince }} ago</span>
+                    {% endif %}
+                    <span class="chat-arrow">›</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty" style="padding:2rem 1rem;">
+            <p>No direct messages yet. Start one above.</p>
+        </div>
+        {% endif %}
+
+        {% else %}
 
         {% if team_chats %}
         <div class="chat-list">
@@ -205,6 +299,45 @@
             <p>No team chats yet.</p>
             <p style="margin-top:0.5rem;"><a href="{% url 'league_list' %}">Join a team</a> to access its group chat.</p>
         </div>
+        {% endif %}
+
+        {% if dms %}
+        <div class="section-header" style="margin-top:1.5rem;">
+            <span class="section-label">Direct Messages</span>
+        </div>
+        <div class="chat-list">
+            {% for item in dms %}
+            <a class="chat-item" href="{% url 'conversation_detail' pk=item.conversation.pk %}">
+                <div class="dm-icon">
+                    {% if item.other_user.profile.avatar %}
+                        <img src="{{ item.other_user.profile.avatar.url }}" alt="">
+                    {% else %}
+                        {{ item.other_user.username|make_list|first|upper }}
+                    {% endif %}
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">{{ item.other_user.profile.display_name|default:item.other_user.username }}</div>
+                    <div class="chat-preview">
+                        {% if item.last_message %}
+                            {% with s=item.last_message.sender %}
+                                <strong>{{ s.profile.display_name|default:s.username }}</strong>: {{ item.last_message.body|truncatechars:50 }}
+                            {% endwith %}
+                        {% else %}
+                            No messages yet
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="chat-meta">
+                    {% if item.last_message %}
+                    <span class="chat-time">{{ item.last_message.sent_at|timesince }} ago</span>
+                    {% endif %}
+                    <span class="chat-arrow">›</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         {% endif %}
     </main>
 

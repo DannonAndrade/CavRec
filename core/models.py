@@ -78,8 +78,34 @@ class UploadedFile(models.Model):
 
 
 class League(models.Model):
+    GENDER_CHOICES = [
+        ('', 'Any'),
+        ('coed', 'Co-ed'),
+        ('mens', "Men's"),
+        ('womens', "Women's"),
+    ]
+    GAME_TIME_CHOICES = [
+        ('', 'Any time'),
+        ('morning', 'Morning (before noon)'),
+        ('afternoon', 'Afternoon (noon–5 pm)'),
+        ('evening', 'Evening (after 5 pm)'),
+    ]
+    DAY_CHOICES = [
+        ('Mon', 'Mon'), ('Tue', 'Tue'), ('Wed', 'Wed'), ('Thu', 'Thu'),
+        ('Fri', 'Fri'), ('Sat', 'Sat'), ('Sun', 'Sun'),
+    ]
+
     name = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+    gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
+    days_of_week = models.CharField(max_length=50, blank=True)  # e.g. "Mon,Wed,Fri"
+    game_time = models.CharField(max_length=20, choices=GAME_TIME_CHOICES, blank=True)
+    location = models.CharField(max_length=300, blank=True)
+
+    def get_days_display(self):
+        if not self.days_of_week:
+            return ''
+        return ', '.join(self.days_of_week.split(','))
 
     def __str__(self):
         return self.name
@@ -89,6 +115,11 @@ class Team(models.Model):
     league = models.ForeignKey(League, on_delete=models.CASCADE, related_name="teams")
     name = models.CharField(max_length=200)
     is_private = models.BooleanField(default=True)
+    description = models.TextField(blank=True)
+    logo = models.ImageField(upload_to='team_logos/', blank=True, null=True)
+    wins_adj = models.SmallIntegerField(default=0)
+    losses_adj = models.SmallIntegerField(default=0)
+    ties_adj = models.SmallIntegerField(default=0)
 
     class Meta:
         unique_together = [["league", "name"]]

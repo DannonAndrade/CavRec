@@ -251,7 +251,18 @@
 
         button.request:hover { background: #f5f5f5; }
 
-        /* Officer manage table */
+        /* Standings table */
+        .standings-section { margin-bottom: 2rem; }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #aaa;
+            margin-bottom: 0.6rem;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -272,6 +283,8 @@
             border-bottom: 1px solid #e5e5e5;
         }
 
+        th.num, td.num { text-align: center; }
+
         td {
             padding: 0.75rem 1rem;
             font-size: 0.9rem;
@@ -288,6 +301,12 @@
 
         a.team-name-link:hover { text-decoration: underline; }
 
+        .record-tag {
+            font-size: 0.72rem;
+            color: #aaa;
+            margin-top: 0.1rem;
+        }
+
         @media (max-width: 600px) {
             nav.topbar { padding: 0 1rem; }
             main { padding: 1.5rem 1rem 4rem; }
@@ -300,6 +319,7 @@
         <a class="topbar-brand" href="/" style="font-size:1.55rem"><span style="color:#E57200">Cav</span><span style="color:#232D4B">Rec</span></a>
         <div class="topbar-links">
             <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
+            <a href="{% url 'my_teams' %}">My Teams</a>
             <a href="{% url 'league_list' %}" class="active">Leagues</a>
             <a href="/messages/">Messages</a>
         </div>
@@ -341,12 +361,51 @@
             </div>
         {% endif %}
 
+        {% if standings %}
+        <div class="standings-section">
+            <p class="section-label">Standings</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Team</th>
+                        <th class="num">W</th>
+                        <th class="num">L</th>
+                        <th class="num">T</th>
+                        {% if is_officer %}<th></th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in standings %}
+                    <tr>
+                        <td class="num" style="color:#bbb;font-size:0.82rem;">{{ forloop.counter }}</td>
+                        <td>
+                            <a class="team-name-link" href="{% url 'team_detail' row.team.id %}">{{ row.team.name }}</a>
+                            {% if row.team.wins_adj or row.team.losses_adj or row.team.ties_adj %}
+                            <span style="font-size:0.68rem;color:#bbb;margin-left:0.3rem;" title="Includes manual adjustments">*</span>
+                            {% endif %}
+                        </td>
+                        <td class="num">{{ row.total_w }}</td>
+                        <td class="num">{{ row.total_l }}</td>
+                        <td class="num">{{ row.total_t }}</td>
+                        {% if is_officer %}
+                        <td class="num"><a class="league-edit-link" href="{% url 'team_record_edit' row.team.id %}">Edit</a></td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
         {% if team_rows %}
             {% if is_officer %}
+            <p class="section-label">Teams</p>
             <table>
                 <thead>
                     <tr>
                         <th>Team</th>
+                        <th>Record</th>
                         <th>Members</th>
                         <th>Manage</th>
                     </tr>
@@ -360,6 +419,7 @@
                                 <span class="badge-public">Public</span>
                             {% endif %}
                         </td>
+                        <td class="muted">{{ row.record.total_w }}-{{ row.record.total_l }}{% if row.record.total_t %}-{{ row.record.total_t }}{% endif %}</td>
                         <td class="muted">{{ row.member_count }}</td>
                         <td>
                             <a class="btn" href="{% url 'team_edit' row.team.id %}">Edit</a>
@@ -384,7 +444,11 @@
                                     <span class="badge-public" style="margin-left:0.4rem;">Public</span>
                                 {% endif %}
                             </div>
-                            <div class="team-card-meta">{{ row.member_count }} member{{ row.member_count|pluralize }}</div>
+                            <div class="team-card-meta">
+                                {{ row.member_count }} member{{ row.member_count|pluralize }}
+                                <span style="margin-left:0.4rem;color:#bbb;">·</span>
+                                <span style="margin-left:0.4rem;">{{ row.record.total_w }}-{{ row.record.total_l }}{% if row.record.total_t %}-{{ row.record.total_t }}{% endif %}</span>
+                            </div>
                         </div>
                         <span class="team-card-arrow">›</span>
                     </a>
@@ -428,4 +492,3 @@
 {% endif %}
 </body>
 </html>
-

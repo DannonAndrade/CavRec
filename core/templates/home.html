@@ -115,6 +115,40 @@
         .league-card:hover { border-color: #bbb; }
         .league-card-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.15rem; }
         .league-card-count { font-size: 0.72rem; color: #aaa; }
+        .league-card-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+        .lmeta { font-size: 0.63rem; font-weight: 700; padding: 0.1rem 0.35rem; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .lmeta-coed { background:#e0f2fe; color:#0369a1; }
+        .lmeta-mens { background:#dbeafe; color:#1e40af; }
+        .lmeta-womens { background:#fce7f3; color:#9d174d; }
+        .lmeta-morning { background:#fef9c3; color:#854d0e; }
+        .lmeta-afternoon { background:#ffedd5; color:#9a3412; }
+        .lmeta-evening { background:#ede9fe; color:#5b21b6; }
+        .lmeta-days { background:#f0fdf4; color:#166534; }
+
+        /* LEAGUE FILTER PANEL */
+        .filter-toggle-btn {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            background: #fff; border: 1px solid #e0e0e0; border-radius: 6px;
+            padding: 0.28rem 0.65rem; font-size: 0.78rem; font-weight: 600;
+            color: #555; cursor: pointer; font-family: inherit; transition: border-color 0.12s;
+        }
+        .filter-toggle-btn:hover { border-color: #999; color: #111; }
+        .filter-toggle-btn.has-filters { border-color: #111; background: #111; color: #fff; }
+        .league-filter-panel {
+            background: #fff; border: 1px solid #e5e5e5; border-radius: 10px;
+            padding: 0.9rem 1rem; margin-bottom: 0.75rem; display: none;
+        }
+        .league-filter-panel.open { display: block; }
+        .lfp-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+        .lfp-row:last-child { margin-bottom: 0; }
+        .lfp-label { font-size: 0.7rem; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; min-width: 44px; }
+        .lfp-pill {
+            display: inline-block; padding: 0.2rem 0.55rem; border-radius: 20px;
+            border: 1px solid #e0e0e0; background: #fff; font-size: 0.75rem; color: #555;
+            cursor: pointer; user-select: none; transition: all 0.1s;
+        }
+        .lfp-pill:hover { border-color: #bbb; color: #111; }
+        .lfp-pill.active { background: #111; color: #fff; border-color: #111; }
 
         /* CTA / EMPTY */
         .cta-box { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 2rem; text-align: center; }
@@ -162,6 +196,7 @@
     {% if not is_admin %}
     <div class="topbar-links">
         <a href="{% if is_officer %}{% url 'master_schedule' %}{% else %}{% url 'my_schedule' %}{% endif %}">Schedule</a>
+        <a href="{% url 'my_teams' %}">My Teams</a>
         <a href="{% url 'league_list' %}">Leagues</a>
         <a href="/messages/">Messages</a>
     </div>
@@ -415,18 +450,61 @@
         <div class="section" id="leagues-section">
             <div class="section-header">
                 <span class="section-title" id="leagues-title">All Leagues</span>
-                <a class="section-link" href="{% url 'league_list' %}">View all →</a>
+                <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <button class="filter-toggle-btn" id="filter-toggle-btn" onclick="toggleLeagueFilter()">&#9776; Filter</button>
+                    <a class="section-link" href="{% url 'league_list' %}">View all →</a>
+                </div>
+            </div>
+            <div class="league-filter-panel" id="league-filter-panel">
+                <div class="lfp-row">
+                    <span class="lfp-label">Gender</span>
+                    <span class="lfp-pill active" data-lfilter="gender" data-lval="">All</span>
+                    <span class="lfp-pill" data-lfilter="gender" data-lval="coed">Co-ed</span>
+                    <span class="lfp-pill" data-lfilter="gender" data-lval="mens">Men's</span>
+                    <span class="lfp-pill" data-lfilter="gender" data-lval="womens">Women's</span>
+                </div>
+                <div class="lfp-row">
+                    <span class="lfp-label">Days</span>
+                    <span class="lfp-pill" data-lfilter="day" data-lval="Mon">Mon</span>
+                    <span class="lfp-pill" data-lfilter="day" data-lval="Tue">Tue</span>
+                    <span class="lfp-pill" data-lfilter="day" data-lval="Wed">Wed</span>
+                    <span class="lfp-pill" data-lfilter="day" data-lval="Thu">Thu</span>
+                    <span class="lfp-pill" data-lfilter="day" data-lval="Fri">Fri</span>
+                    <span class="lfp-pill" data-lfilter="day" data-lval="Sat">Sat</span>
+                    <span class="lfp-pill" data-lfilter="day" data-lval="Sun">Sun</span>
+                </div>
+                <div class="lfp-row">
+                    <span class="lfp-label">Time</span>
+                    <span class="lfp-pill active" data-lfilter="time" data-lval="">Any</span>
+                    <span class="lfp-pill" data-lfilter="time" data-lval="morning">Morning</span>
+                    <span class="lfp-pill" data-lfilter="time" data-lval="afternoon">Afternoon</span>
+                    <span class="lfp-pill" data-lfilter="time" data-lval="evening">Evening</span>
+                </div>
             </div>
             <div class="leagues-grid" id="leagues-grid">
                 {% for league in leagues %}
                 <a class="league-card" href="{% url 'league_teams' league.id %}"
-                   data-name="{{ league.name|lower }}">
+                   data-name="{{ league.name|lower }}"
+                   data-gender="{{ league.gender }}"
+                   data-days="{{ league.days_of_week }}"
+                   data-time="{{ league.game_time }}">
                     <div class="league-card-name">{{ league.name }}</div>
                     <div class="league-card-count">{{ league.team_count }} team{{ league.team_count|pluralize }}</div>
+                    {% if league.gender or league.days_of_week or league.game_time %}
+                    <div class="league-card-meta">
+                        {% if league.gender == "coed" %}<span class="lmeta lmeta-coed">Co-ed</span>{% endif %}
+                        {% if league.gender == "mens" %}<span class="lmeta lmeta-mens">Men's</span>{% endif %}
+                        {% if league.gender == "womens" %}<span class="lmeta lmeta-womens">Women's</span>{% endif %}
+                        {% if league.game_time == "morning" %}<span class="lmeta lmeta-morning">Mornings</span>{% endif %}
+                        {% if league.game_time == "afternoon" %}<span class="lmeta lmeta-afternoon">Afternoons</span>{% endif %}
+                        {% if league.game_time == "evening" %}<span class="lmeta lmeta-evening">Evenings</span>{% endif %}
+                        {% if league.days_of_week %}<span class="lmeta lmeta-days">{{ league.get_days_display }}</span>{% endif %}
+                    </div>
+                    {% endif %}
                 </a>
                 {% endfor %}
             </div>
-            <p id="no-leagues-msg" style="display:none; color:#bbb; font-size:0.88rem; margin-top:0.75rem;">No leagues found for that sport.</p>
+            <p id="no-leagues-msg" style="display:none; color:#bbb; font-size:0.88rem; margin-top:0.75rem;">No leagues match your filters.</p>
         </div>
         {% endif %}
 
@@ -745,48 +823,84 @@
 </main>
 
 <script>
-    const activeFilters = new Map(); // sport name -> keywords array
+(function() {
+    var activeSports = new Map();
+    var activeGender = '';
+    var activeDays = new Set();
+    var activeTime = '';
 
-    function filterSport(btn, sport, keywords) {
-        const grid = document.getElementById('leagues-grid');
-        const title = document.getElementById('leagues-title');
-        const noMsg = document.getElementById('no-leagues-msg');
+    function applyAll() {
+        var grid = document.getElementById('leagues-grid');
+        var title = document.getElementById('leagues-title');
+        var noMsg = document.getElementById('no-leagues-msg');
+        var btn = document.getElementById('filter-toggle-btn');
         if (!grid) return;
-
-        // toggle this sport in/out of active filters
-        if (activeFilters.has(sport)) {
-            activeFilters.delete(sport);
-            btn.classList.remove('active');
-        } else {
-            activeFilters.set(sport, keywords);
-            btn.classList.add('active');
-        }
-
-        const cards = grid.querySelectorAll('.league-card');
-
-        if (activeFilters.size === 0) {
-            cards.forEach(c => c.style.display = '');
-            title.textContent = 'All Leagues';
-            noMsg.style.display = 'none';
-            return;
-        }
-
-        let count = 0;
-        cards.forEach(card => {
-            const name = card.dataset.name;
-            let match = false;
-            activeFilters.forEach(function(kws) {
-                if (kws.some(function(kw) { return name.includes(kw); })) match = true;
-            });
-            card.style.display = match ? '' : 'none';
-            if (match) count++;
+        var cards = grid.querySelectorAll('.league-card');
+        var count = 0;
+        cards.forEach(function(card) {
+            var name = card.dataset.name || '';
+            var g = card.dataset.gender || '';
+            var d = card.dataset.days || '';
+            var t = card.dataset.time || '';
+            var show = true;
+            if (activeSports.size > 0) {
+                var sportMatch = false;
+                activeSports.forEach(function(kws) {
+                    if (kws.some(function(kw) { return name.includes(kw); })) sportMatch = true;
+                });
+                if (!sportMatch) show = false;
+            }
+            if (show && activeGender && g !== activeGender) show = false;
+            if (show && activeDays.size > 0) {
+                var dArr = d ? d.split(',') : [];
+                var hasDay = false;
+                activeDays.forEach(function(day) { if (dArr.indexOf(day) !== -1) hasDay = true; });
+                if (!hasDay) show = false;
+            }
+            if (show && activeTime && t !== activeTime) show = false;
+            card.style.display = show ? '' : 'none';
+            if (show) count++;
         });
-
-        title.textContent = count + ' League' + (count !== 1 ? 's' : '');
-        noMsg.style.display = count === 0 ? '' : 'none';
+        var hasFilter = activeSports.size > 0 || activeGender || activeDays.size > 0 || activeTime;
+        title.textContent = hasFilter ? (count + ' League' + (count !== 1 ? 's' : '')) : 'All Leagues';
+        noMsg.style.display = (count === 0) ? '' : 'none';
+        if (btn) btn.classList.toggle('has-filters', hasFilter);
     }
+
+    window.filterSport = function(btn, sport, keywords) {
+        if (activeSports.has(sport)) { activeSports.delete(sport); btn.classList.remove('active'); }
+        else { activeSports.set(sport, keywords); btn.classList.add('active'); }
+        applyAll();
+    };
+
+    window.toggleLeagueFilter = function() {
+        var panel = document.getElementById('league-filter-panel');
+        if (panel) panel.classList.toggle('open');
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.lfp-pill').forEach(function(pill) {
+            pill.addEventListener('click', function() {
+                var f = this.dataset.lfilter;
+                var v = this.dataset.lval;
+                if (f === 'gender') {
+                    document.querySelectorAll('[data-lfilter="gender"]').forEach(function(p) { p.classList.remove('active'); });
+                    this.classList.add('active');
+                    activeGender = v;
+                } else if (f === 'time') {
+                    document.querySelectorAll('[data-lfilter="time"]').forEach(function(p) { p.classList.remove('active'); });
+                    this.classList.add('active');
+                    activeTime = v;
+                } else if (f === 'day') {
+                    if (activeDays.has(v)) { activeDays.delete(v); this.classList.remove('active'); }
+                    else { activeDays.add(v); this.classList.add('active'); }
+                }
+                applyAll();
+            });
+        });
+    });
+})();
 </script>
 
 </body>
 </html>
-
